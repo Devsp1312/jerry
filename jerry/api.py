@@ -42,6 +42,7 @@ class SubmitResponse(BaseModel):
     record_id: int | None = None
     warnings: list[str] = []
     record: dict[str, Any] | None = None
+    answer: str | None = None
 
 
 class AnswerRequest(BaseModel):
@@ -100,14 +101,27 @@ def create_app(
         except LLMError as exc:
             raise HTTPException(status_code=503, detail=f"local model unavailable: {exc}") from exc
         except ExtractionError as exc:
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
+            raise HTTPException(
+                status_code=422,
+                detail="I couldn't read a purchase out of that. Try the store, what you bought "
+                "and the price, and send it again.",
+            ) from exc
         bundle = repo.get_bundle(conn, result.record_id) if result.record_id else None
+        answer = None
+        if result.status == "question":
+            try:
+                answer = ask(
+                    conn, llm, body.text, now=datetime.now(timezone.utc), tz=settings.tz
+                )["answer"]
+            except LLMError:
+                answer = None
         return SubmitResponse(
             status=result.status,
             note=result.note,
             record_id=result.record_id,
             warnings=result.warnings,
             record=bundle,
+            answer=answer,
         )
 
     @app.get("/v1/records/{record_id}", dependencies=auth)
