@@ -1,0 +1,67 @@
+"""Inbox question generation for missing or low-confidence fields."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from .extraction import NormalizedRecord
+
+REQUIRED_FIELDS = ("merchant", "occurred_date", "total")
+
+
+@dataclass(frozen=True)
+class QuestionSpec:
+    field_path: str
+    prompt: str
+    suggested_value: str | None = None
+
+
+def describe(record: NormalizedRecord) -> str:
+    if record.merchant:
+        return f"the {record.merchant} purchase"
+    if record.items:
+        return f"the {record.items[0].name} purchase"
+    return "this purchase"
+
+
+def _value_text(record: NormalizedRecord, field_path: str) -> str | None:
+    value = getattr(record, field_path)
+    if value is None:
+        return None
+    return value.isoformat() if hasattr(value, "isoformat") else str(value)
+
+
+def build_questions(record: NormalizedRecord, confidence_threshold: float) -> list[QuestionSpec]:
+    subject = describe(record)
+    questions: list[QuestionSpec] = []
+    low_confidence = record.confidence < confidence_threshold
+
+    missing_prompts = {
+        "merchant": "Which store or company was this from?",
+        "occurred_date": f"What date was {subject}?",
+        "total": f"How much was {subject}?",
+    }
+    if record.unresolved_date_text:
+        missing_prompts["occurred_date"] = (
+            f"What date was {subject}? I couldn't work out \"{record.unresolved_date_text}\"."
+        )
+    elif "implausible_date" in record.warnings:
+        missing_prompts["occurred_date"] = (
+            f"What date was {subject}? The date I read didn't look right."
+        )
+
+    confirm_labels = {"merchant": "store", "occurred_date": "date", "total": "total"}
+    for field_path in REQUIRED_FIELDS:
+        suggested = _value_text(record, field_path)
+        if suggested is None:
+            questions.append(QuestionSpec(field_path, missing_prompts[field_path]))
+        elif low_confidence:
+            questions.append(
+                QuestionSpec(
+                    field_path,
+                    f"I wasn't sure about the {confirm_labels[field_path]} for {subject}. "
+                    f"Is {suggested} right?",
+                    suggested,
+                )
+            )
+    return questions
