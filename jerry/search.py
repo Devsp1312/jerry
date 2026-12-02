@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import sqlite3
 from dataclasses import dataclass
+from datetime import datetime, timezone, tzinfo
 from typing import Any
 
 from . import repository as repo
+from .dates import find_past_date_phrase
 from .llm import LLMClient, LLMError
 
 STOPWORDS = frozenset(
@@ -146,14 +148,36 @@ ASK_SYSTEM = (
 
 
 def ask(
-    conn: sqlite3.Connection, llm: LLMClient, question: str, limit: int = 5
+    conn: sqlite3.Connection,
+    llm: LLMClient,
+    question: str,
+    limit: int = 5,
+    now: datetime | None = None,
+    tz: tzinfo | None = None,
 ) -> dict[str, Any]:
-    matches = search_records(conn, question, limit=limit, drop_stopwords=True)
+    """Answer from stored facts. A relative date in the question ("yesterday", "last
+    Friday") is resolved in Python and used as a purchase-date filter."""
+    query, filters, date_note = question, SearchFilters(), ""
+    if tz is not None:
+        found = find_past_date_phrase(question, now or datetime.now(timezone.utc), tz)
+        if found is not None:
+            day, remaining = found
+            if not [t for t in repo.fts_terms(remaining) if t not in STOPWORDS]:
+                remaining = ""
+            query, filters = remaining, SearchFilters(date_from=day.isoformat(), date_to=day.isoformat())
+            date_note = f"\nDates in the question resolve to {day.isoformat()} ({day.strftime('%A')})."
+
+    matches = search_records(conn, query, limit=limit, filters=filters, drop_stopwords=True)
+    if not matches and date_note and query:
+        # The other words may still identify the purchase even if its date was misremembered.
+        matches = search_records(conn, query, limit=limit, drop_stopwords=True)
     if not matches:
         return {"answer": NOT_FOUND, "record_ids": [], "used_llm": False}
     facts = "\n".join(format_fact(m) for m in matches)
     try:
-        answer = llm.complete_text(ASK_SYSTEM, f"Facts:\n{facts}\n\nQuestion: {question}")
+        answer = llm.complete_text(
+            ASK_SYSTEM, f"Facts:\n{facts}\n{date_note}\nQuestion: {question}"
+        )
         used_llm = True
     except LLMError:
         answer = "The local model is unavailable; here is what I found:\n" + facts
