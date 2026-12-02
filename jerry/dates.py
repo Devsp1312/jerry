@@ -101,6 +101,33 @@ def resolve_relative_date(
     return None
 
 
+_PAST_PHRASE_RE = re.compile(
+    rf"\b(?:day before yesterday|yesterday|today|tonight"
+    rf"|{_NUM}\s+(?:day|days|week|weeks)\s+ago"
+    rf"|(?:last|this past)\s+{_WEEKDAY}"
+    rf"|(?:on\s+)?{_WEEKDAY})\b",
+    re.IGNORECASE,
+)
+
+
+def find_past_date_phrase(
+    text: str, submitted_at: datetime, tz: tzinfo
+) -> tuple[date, str] | None:
+    """Find a phrase like "yesterday" or "last Friday" in a question.
+
+    Returns the resolved calendar date and the text with the phrase removed, or None.
+    Only past-looking phrases are matched, so "tomorrow" and "next Friday" are left alone.
+    """
+    match = _PAST_PHRASE_RE.search(text)
+    if match is None:
+        return None
+    resolved = resolve_relative_date(match.group(0), submitted_at, tz)
+    if resolved is None:
+        return None
+    remaining = f"{text[: match.start()]} {text[match.end() :]}"
+    return resolved, " ".join(remaining.split())
+
+
 def parse_absolute_date(value: str) -> date | None:
     iso = _ISO_RE.match(value)
     if iso:

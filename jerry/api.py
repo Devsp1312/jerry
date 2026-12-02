@@ -2,7 +2,7 @@
 
 import hmac
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Annotated, Any, Iterator
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
@@ -154,6 +154,6 @@ def create_app(
 
     @app.post("/v1/ask", dependencies=auth)
     def ask_question(body: AskRequest, conn: Conn) -> dict[str, Any]:
-        return ask(conn, llm, body.question)
+        return ask(conn, llm, body.question, now=datetime.now(timezone.utc), tz=settings.tz)
 
     return app
