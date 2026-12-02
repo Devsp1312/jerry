@@ -1,0 +1,159 @@
+"""Jerry HTTP API (FastAPI). Binds to loopback only; exposed to the iPhone via tailscale serve."""
+
+import hmac
+import sqlite3
+from datetime import datetime
+from typing import Annotated, Any, Iterator
+
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from pydantic import BaseModel, Field
+
+from . import __version__
+from . import repository as repo
+from .config import ConfigError, Settings
+from .db import connect, init_db
+from .enrichment import WarrantyLookup
+from .extraction import ExtractionError
+from .inbox import (
+    InboxConflict,
+    InboxNotFound,
+    InboxValidation,
+    answer_question,
+    dismiss_question,
+)
+from .llm import LLMClient, LLMError, OllamaClient
+from .pipeline import Pipeline
+from .search import SearchFilters, ask, search_records
+
+
+class SubmitRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=200_000)
+    submitted_at: datetime | None = Field(
+        default=None,
+        description="When the user submitted this. Anchors relative dates such as 'yesterday'. "
+        "Defaults to now; a value without a UTC offset is read in the configured timezone.",
+    )
+    source_type: str = Field(default="text", pattern="^(text|upload|chat)$")
+
+
+class SubmitResponse(BaseModel):
+    status: str
+    note: str | None = None
+    record_id: int | None = None
+    warnings: list[str] = []
+    record: dict[str, Any] | None = None
+
+
+class AnswerRequest(BaseModel):
+    value: str = Field(min_length=1, max_length=500)
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=1000)
+
+
+def create_app(
+    settings: Settings | None = None,
+    llm: LLMClient | None = None,
+    lookup: WarrantyLookup | None = None,
+) -> FastAPI:
+    settings = settings or Settings.from_env()
+    if not settings.api_token and not settings.disable_auth:
+        raise ConfigError(
+            "JERRY_API_TOKEN is required (set JERRY_DISABLE_AUTH=1 only for local development)"
+        )
+    llm = llm or OllamaClient(settings)
+    pipeline = Pipeline(settings, llm, lookup)
+    init_db(settings.db_path)
+
+    app = FastAPI(title="Jerry Mac Service", version=__version__)
+
+    def require_auth(authorization: Annotated[str | None, Header()] = None) -> None:
+        if settings.disable_auth:
+            return
+        expected = f"Bearer {settings.api_token}"
+        if authorization is None or not hmac.compare_digest(authorization, expected):
+            raise HTTPException(status_code=401, detail="invalid or missing bearer token")
+
+    def get_conn() -> Iterator[sqlite3.Connection]:
+        conn = connect(settings.db_path)
+        try:
+            yield conn
+        finally:
+            conn.close()
+
+    Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
+    auth = [Depends(require_auth)]
+
+    @app.get("/healthz")
+    def healthz() -> dict[str, str]:
+        return {"status": "ok", "service": "jerry", "version": __version__}
+
+    @app.post("/v1/submit", response_model=SubmitResponse, dependencies=auth)
+    def submit(body: SubmitRequest, conn: Conn) -> SubmitResponse:
+        try:
+            result = pipeline.ingest_text(conn, body.text, body.submitted_at, body.source_type)
+        except LLMError as exc:
+            raise HTTPException(status_code=503, detail=f"local model unavailable: {exc}") from exc
+        except ExtractionError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        bundle = repo.get_bundle(conn, result.record_id) if result.record_id else None
+        return SubmitResponse(
+            status=result.status,
+            note=result.note,
+            record_id=result.record_id,
+            warnings=result.warnings,
+            record=bundle,
+        )
+
+    @app.get("/v1/records/{record_id}", dependencies=auth)
+    def get_record(record_id: int, conn: Conn) -> dict[str, Any]:
+        bundle = repo.get_bundle(conn, record_id)
+        if bundle is None:
+            raise HTTPException(status_code=404, detail="record not found")
+        return bundle
+
+    @app.get("/v1/inbox", dependencies=auth)
+    def list_inbox(
+        conn: Conn, status: Annotated[str, Query(pattern="^(open|answered|dismissed)$")] = "open"
+    ) -> dict[str, Any]:
+        return {"questions": repo.pending_open_questions(conn, status)}
+
+    @app.post("/v1/inbox/{question_id}/answer", dependencies=auth)
+    def answer(question_id: int, body: AnswerRequest, conn: Conn) -> dict[str, Any]:
+        try:
+            return answer_question(conn, question_id, body.value, settings.tz)
+        except InboxNotFound as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except InboxConflict as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        except InboxValidation as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/v1/inbox/{question_id}/dismiss", dependencies=auth)
+    def dismiss(question_id: int, conn: Conn) -> dict[str, str]:
+        try:
+            dismiss_question(conn, question_id)
+        except InboxNotFound as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except InboxConflict as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return {"status": "dismissed"}
+
+    @app.get("/v1/search", dependencies=auth)
+    def search(
+        conn: Conn,
+        q: Annotated[str, Query(max_length=200)] = "",
+        limit: Annotated[int, Query(ge=1, le=50)] = 10,
+        category: str | None = None,
+        date_from: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}-\d{2}$")] = None,
+        date_to: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}-\d{2}$")] = None,
+    ) -> dict[str, Any]:
+        results = search_records(conn, q, limit, SearchFilters(category, date_from, date_to))
+        return {"query": q, "results": results}
+
+    @app.post("/v1/ask", dependencies=auth)
+    def ask_question(body: AskRequest, conn: Conn) -> dict[str, Any]:
+        return ask(conn, llm, body.question)
+
+    return app
