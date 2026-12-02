@@ -1,0 +1,61 @@
+name: Jerry
+options:
+  bundleIdPrefix: com.devpatel
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    DEVELOPMENT_TEAM: H8U4QGYT92
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Jerry:
+    type: application
+    platform: iOS
+    sources:
+      - path: Jerry
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.devpatel.jerry
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: Jerry/Info.plist
+      properties:
+        CFBundleDisplayName: Jerry
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSCalendarsWriteOnlyAccessUsageDescription: Jerry adds a calendar event only after you tap Add to Calendar on a card.
+        NSCalendarsFullAccessUsageDescription: Jerry adds a calendar event only after you tap Add to Calendar on a card.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+  JerryTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: JerryTests
+    dependencies:
+      - target: Jerry
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.devpatel.jerry.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Jerry:
+    build:
+      targets:
+        Jerry: all
+        JerryTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - JerryTests
