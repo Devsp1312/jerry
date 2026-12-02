@@ -86,6 +86,11 @@ deploy/macos/install.sh
   committed). The database is `~/Library/Application Support/Jerry/jerry.db`.
 - Logs: `~/Library/Logs/Jerry/jerry.log`.
 - The service stays bound to `127.0.0.1`; use `tailscale serve --bg 8787` to reach it.
+- SearXNG: keep its secret in a mode-600 file outside the repo, for example
+  `~/Library/Application Support/Jerry/searxng.env` containing `SEARXNG_SECRET=<openssl rand -hex 32>`,
+  start it with `docker compose --env-file "$HOME/Library/Application Support/Jerry/searxng.env" up -d`
+  (the container has `restart: unless-stopped`; Docker Desktop must start at login), then add
+  `JERRY_SEARXNG_URL=http://127.0.0.1:8888` to `jerry.env` and re-run `deploy/macos/install.sh`.
 - Stop/remove: `deploy/macos/install.sh uninstall` (keeps data and the env file).
 - Keeping a lid-closed MacBook awake needs sudo (`sudo pmset -a disablesleep 1`, plus
   `sudo pmset -a sleep 0` on power). The installer never runs sudo; run `pmset -g` to inspect.

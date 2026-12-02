@@ -41,6 +41,8 @@ JERRY_HOST=127.0.0.1
 JERRY_PORT=8787
 JERRY_OLLAMA_MODEL=qwen3.5:9b
 JERRY_TIMEZONE=America/New_York
+# Uncomment once the SearXNG stack in deploy/searxng is running (see README):
+# JERRY_SEARXNG_URL=http://127.0.0.1:8888
 EOF
   echo "Created $ENV_FILE with a new random token."
 fi
