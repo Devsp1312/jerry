@@ -1,5 +1,15 @@
 # SearXNG settings for Jerry. Everything not listed here keeps SearXNG's defaults.
-use_default_settings: true
+use_default_settings:
+  engines:
+    # These engines cannot start here and only fill the log with errors: wikipedia, wikidata
+    # and openstreetmap refuse to run without general.contact_url (which would put a contact
+    # address in outgoing requests), and ahmia and torch need a Tor proxy.
+    remove:
+      - wikipedia
+      - wikidata
+      - openstreetmap
+      - ahmia
+      - torch
 
 general:
   instance_name: "Jerry SearXNG"
