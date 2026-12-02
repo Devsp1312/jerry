@@ -9,16 +9,12 @@ from datetime import datetime, timezone
 
 from . import repository as repo
 from .config import Settings
-from .enrichment import (
-    NullWarrantyLookup,
-    WarrantyLookup,
-    is_durable,
-    lookup_warranty,
-)
+from .enrichment import WarrantyLookup, is_durable, run_warranty_lookup
 from .extraction import ExcludedContent, Extractor, NormalizedRecord
 from .llm import LLMClient
 from .privacy import SKIPPED_NOTE, apply_gate
-from .questions import build_questions
+from .questions import build_questions, warranty_question
+from .searxng import build_warranty_lookup
 
 log = logging.getLogger(__name__)
 
@@ -43,7 +39,7 @@ class Pipeline:
     ) -> None:
         self._settings = settings
         self._extractor = Extractor(llm, settings.default_currency)
-        self._lookup = lookup or NullWarrantyLookup()
+        self._lookup = lookup or build_warranty_lookup(settings)
 
     def ingest_text(
         self,
@@ -112,7 +108,7 @@ class Pipeline:
         for item in repo.get_items(conn, record_id):
             if item["id"] in covered or not item["brand"]:
                 continue
-            result = lookup_warranty(
+            outcome = run_warranty_lookup(
                 conn,
                 self._lookup,
                 self._settings.web_lookup_enabled,
@@ -120,7 +116,14 @@ class Pipeline:
                 item["model"],
                 item["name"],
             )
-            if result is None:
+            result = outcome.result
+            if outcome.status in {"skipped", "error"}:
+                continue
+            if result is None or result.confidence == "low":
+                with conn:
+                    repo.insert_question(
+                        conn, record_id, warranty_question(item, result), item_id=item["id"]
+                    )
                 continue
             with conn:
                 repo.insert_warranty(

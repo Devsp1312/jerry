@@ -1,0 +1,38 @@
+# SearXNG settings for Jerry. Everything not listed here keeps SearXNG's defaults.
+use_default_settings: true
+
+general:
+  instance_name: "Jerry SearXNG"
+  debug: false
+  donation_url: false
+  contact_url: false
+  privacypolicy_url: false
+  # No statistics or metrics collection or export.
+  enable_metrics: false
+  open_metrics: ""
+
+search:
+  # json is what Jerry reads; html stays on for checking results by hand.
+  formats:
+    - html
+    - json
+  # No autocomplete or favicon lookups: nothing is sent to third parties as you type.
+  autocomplete: ""
+  favicon_resolver: ""
+  safe_search: 0
+
+server:
+  # Overridden by SEARXNG_BIND_ADDRESS in docker-compose.yml, where the host-side
+  # port mapping is what pins the service to 127.0.0.1.
+  bind_address: "127.0.0.1"
+  port: 8080
+  # Overridden by SEARXNG_SECRET. SearXNG refuses to start with a default secret.
+  secret_key: "set-with-SEARXNG_SECRET"
+  # The bot limiter blocks scripted JSON clients and needs Valkey; Jerry is the only client.
+  limiter: false
+  public_instance: false
+  image_proxy: false
+  method: "GET"
+
+ui:
+  query_in_title: false

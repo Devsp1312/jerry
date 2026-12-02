@@ -1,0 +1,38 @@
+# Private SearXNG for Jerry's read-only warranty lookups.
+#
+#   export SEARXNG_SECRET="$(openssl rand -hex 32)"
+#   docker compose up -d
+#   export JERRY_SEARXNG_URL=http://127.0.0.1:8888
+#
+# The port is published on the host's loopback only. To reach it from another tailnet device,
+# use `tailscale serve`; never publish it on 0.0.0.0.
+services:
+  searxng:
+    image: docker.io/searxng/searxng:latest
+    container_name: jerry-searxng
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8888:8080"
+    volumes:
+      - ./settings.yml:/etc/searxng/settings.yml:ro
+    environment:
+      SEARXNG_SECRET: "${SEARXNG_SECRET:?set SEARXNG_SECRET, e.g. openssl rand -hex 32}"
+      SEARXNG_SETTINGS_PATH: /etc/searxng/settings.yml
+      # Inside the container the app must listen on all interfaces for Docker's port
+      # publishing to reach it; the 127.0.0.1 binding above is what keeps it private.
+      SEARXNG_BIND_ADDRESS: "0.0.0.0"
+      SEARXNG_LIMITER: "false"
+      SEARXNG_PUBLIC_INSTANCE: "false"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "1"

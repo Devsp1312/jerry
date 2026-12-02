@@ -13,6 +13,10 @@ from zoneinfo import ZoneInfo
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 
 
+TAILSCALE_CGNAT = ipaddress.ip_network("100.64.0.0/10")
+TAILNET_SUFFIX = ".ts.net"
+
+
 class ConfigError(ValueError):
     """Raised when the environment holds an invalid or unsafe configuration."""
 
@@ -52,6 +56,41 @@ def _is_loopback(host: str) -> bool:
         return False
 
 
+def _is_tailscale_host(host: str) -> bool:
+    if host.endswith(TAILNET_SUFFIX) and len(host) > len(TAILNET_SUFFIX):
+        return True
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return address.version == 4 and address in TAILSCALE_CGNAT
+
+
+def validate_searxng_url(raw: str) -> str:
+    """Return the normalized SearXNG base URL, or raise ConfigError if it is not private.
+
+    Only loopback, Tailscale (100.64.0.0/10) and *.ts.net hosts are accepted, so a
+    mistyped or malicious setting can never point the lookup at the public internet.
+    """
+    value = raw.strip()
+    try:
+        parsed = urlparse(value)
+        host = (parsed.hostname or "").lower().rstrip(".")
+        parsed.port  # noqa: B018 - raises ValueError on a malformed port
+    except ValueError as exc:
+        raise ConfigError("JERRY_SEARXNG_URL is not a valid URL") from exc
+    if parsed.scheme not in {"http", "https"} or not host:
+        raise ConfigError("JERRY_SEARXNG_URL must be an http(s) URL such as http://127.0.0.1:8888")
+    if parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.params:
+        raise ConfigError("JERRY_SEARXNG_URL must be a plain base URL without credentials or query")
+    if not (_is_loopback(host) or _is_tailscale_host(host)):
+        raise ConfigError(
+            "JERRY_SEARXNG_URL must point at loopback, a Tailscale address (100.64.0.0/10) "
+            "or a *.ts.net host; the lookup is never sent to the public internet"
+        )
+    return value.rstrip("/")
+
+
 @dataclass(frozen=True)
 class Settings:
     db_path: Path = Path("data/jerry.db")
@@ -72,6 +111,8 @@ class Settings:
     ollama_allow_nonlocal: bool = False
 
     web_lookup_enabled: bool = False
+    searxng_url: str | None = None
+    searxng_timeout_s: float = 10.0
 
     imap_host: str | None = None
     imap_port: int = 993
@@ -123,6 +164,15 @@ class Settings:
         if not 0.0 <= threshold <= 1.0:
             raise ConfigError("JERRY_CONFIDENCE_THRESHOLD must be between 0 and 1")
 
+        searxng_url = s("SEARXNG_URL", None)
+        if searxng_url is not None:
+            searxng_url = validate_searxng_url(searxng_url)
+        searxng_timeout = _float(e, "JERRY_SEARXNG_TIMEOUT_S", defaults.searxng_timeout_s)
+        if searxng_timeout <= 0:
+            raise ConfigError("JERRY_SEARXNG_TIMEOUT_S must be positive")
+        lookup_flag = e.get("JERRY_WEB_LOOKUP_ENABLED")
+        web_lookup_enabled = _bool(lookup_flag, searxng_url is not None)
+
         return cls(
             db_path=Path(s("DB_PATH", str(defaults.db_path)) or defaults.db_path),
             host=host,
@@ -140,7 +190,9 @@ class Settings:
             or defaults.ollama_keep_alive,
             ollama_timeout_s=_float(e, "JERRY_OLLAMA_TIMEOUT_S", defaults.ollama_timeout_s),
             ollama_allow_nonlocal=allow_nonlocal,
-            web_lookup_enabled=_bool(e.get("JERRY_WEB_LOOKUP_ENABLED"), False),
+            web_lookup_enabled=web_lookup_enabled,
+            searxng_url=searxng_url,
+            searxng_timeout_s=searxng_timeout,
             imap_host=s("IMAP_HOST", None),
             imap_port=i("IMAP_PORT", defaults.imap_port),
             imap_user=s("IMAP_USER", None),

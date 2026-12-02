@@ -33,6 +33,7 @@ _MAX_PART = 60
 class WarrantyLookupResult:
     duration_months: int
     source_url: str | None = None
+    confidence: str = "medium"  # "high", "medium" or "low"
 
 
 class WarrantyLookup(Protocol):
@@ -89,6 +90,39 @@ def log_egress(conn: sqlite3.Connection, query: str, outcome: str) -> None:
     conn.commit()
 
 
+@dataclass(frozen=True)
+class LookupOutcome:
+    """What one lookup attempt did. `status` is skipped, error, not_found or found."""
+
+    status: str
+    result: WarrantyLookupResult | None = None
+
+
+def run_warranty_lookup(
+    conn: sqlite3.Connection,
+    lookup: WarrantyLookup,
+    enabled: bool,
+    brand: str | None,
+    model: str | None,
+    product: str | None,
+) -> LookupOutcome:
+    """Run one scrubbed lookup and log the query. Nothing is sent unless `status != "skipped"`."""
+    if not enabled or isinstance(lookup, NullWarrantyLookup):
+        return LookupOutcome("skipped")
+    query = build_warranty_query(brand, model, product)
+    if query is None:
+        return LookupOutcome("skipped")
+    try:
+        result = lookup.lookup(query)
+    except Exception:  # noqa: BLE001 - a flaky web backend must never break ingestion
+        log_egress(conn, query, "error")
+        return LookupOutcome("error")
+    if result is not None and not 0 < result.duration_months <= 600:
+        result = None
+    log_egress(conn, query, "found" if result else "not_found")
+    return LookupOutcome("found" if result else "not_found", result)
+
+
 def lookup_warranty(
     conn: sqlite3.Connection,
     lookup: WarrantyLookup,
@@ -98,17 +132,4 @@ def lookup_warranty(
     product: str | None,
 ) -> WarrantyLookupResult | None:
     """Run one scrubbed lookup. Returns None when disabled, unscrubbable, or not found."""
-    if not enabled or isinstance(lookup, NullWarrantyLookup):
-        return None
-    query = build_warranty_query(brand, model, product)
-    if query is None:
-        return None
-    try:
-        result = lookup.lookup(query)
-    except Exception:  # noqa: BLE001 - a flaky web backend must never break ingestion
-        log_egress(conn, query, "error")
-        return None
-    log_egress(conn, query, "found" if result else "not_found")
-    if result is not None and not 0 < result.duration_months <= 600:
-        return None
-    return result
+    return run_warranty_lookup(conn, lookup, enabled, brand, model, product).result

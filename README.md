@@ -5,7 +5,8 @@ service**: a small Python FastAPI app backed by SQLite (WAL + FTS5) that talks t
 Ollama model. The SwiftUI iPhone app (Chat, Inbox, Search) will call it over Tailscale.
 
 This is the first slice: the service core, with tests that run on Linux. The iPhone app,
-SQLCipher encryption, the real web-search backend and PDF parsing come later.
+SQLCipher encryption, and PDF parsing come later. The warranty lookup backend is a private SearXNG instance (see
+[Warranty lookup](#warranty-lookup-searxng)).
 
 ## Principles
 
@@ -20,7 +21,8 @@ SQLCipher encryption, the real web-search backend and PDF parsing come later.
 - **Read-only web lookups.** The only thing that may leave the machine is a query built from
   an allowlist: `"{brand} {model} {product} warranty length"`. No merchant, price, date,
   order number or personal detail. Every outbound query is logged in the `egress_log` table.
-  Lookups are off by default (`JERRY_WEB_LOOKUP_ENABLED`) and no search backend is wired in yet.
+  Lookups are off until `JERRY_SEARXNG_URL` points at a private SearXNG instance; only GET
+  requests to its JSON API are made.
 - **No proactive messages.** Jerry only responds to requests and creates inbox questions
   that Dev opens himself.
 - **Loopback only.** The API binds to `127.0.0.1`; expose it with `tailscale serve`.
@@ -36,6 +38,8 @@ SQLCipher encryption, the real web-search backend and PDF parsing come later.
 | `jerry/llm.py` | `LLMClient` protocol, `OllamaClient`, `MockLLMClient` |
 | `jerry/extraction.py` | Extraction prompt, strict validation, normalization |
 | `jerry/enrichment.py` | Scrubbed warranty query, `WarrantyLookup` interface, egress log |
+| `jerry/searxng.py`, `jerry/warranty_text.py` | SearXNG `WarrantyLookup` backend and warranty-length parsing |
+| `deploy/searxng/` | Docker Compose and settings for the private SearXNG instance |
 | `jerry/questions.py`, `jerry/inbox.py` | Inbox question generation and answering |
 | `jerry/pipeline.py` | gate -> extract -> persist -> enrich -> questions |
 | `jerry/search.py` | FTS5 search and grounded Q&A |
@@ -85,7 +89,9 @@ All settings are environment variables.
 | `JERRY_OLLAMA_NUM_CTX` | `8192` | |
 | `JERRY_OLLAMA_KEEP_ALIVE` | `10m` | Sent with each request |
 | `JERRY_OLLAMA_TIMEOUT_S` | `120` | |
-| `JERRY_WEB_LOOKUP_ENABLED` | `0` | Enables scrubbed warranty lookups (needs a backend) |
+| `JERRY_SEARXNG_URL` | none | Base URL of SearXNG. Setting it turns warranty lookups on; loopback, `100.64.0.0/10` or `*.ts.net` only |
+| `JERRY_SEARXNG_TIMEOUT_S` | `10` | Per-lookup HTTP timeout |
+| `JERRY_WEB_LOOKUP_ENABLED` | on if `JERRY_SEARXNG_URL` is set | Set `0` to switch lookups off while keeping the URL |
 | `JERRY_IMAP_HOST`, `JERRY_IMAP_PORT` | none / `993` | Dedicated mailbox |
 | `JERRY_IMAP_USER`, `JERRY_IMAP_PASSWORD` | none | Use an app-specific password |
 | `JERRY_IMAP_FOLDER` | `Receipts` | Single folder polled read-only |
@@ -120,6 +126,48 @@ Relative dates ("yesterday", "last Friday", "3 days ago") are resolved in Python
 deadlines and warranty expiries produce `events` rows in `pending_write` state for the iPhone
 to confirm and write with EventKit.
 
+## Warranty lookup (SearXNG)
+
+For durable purchases with a brand, Jerry can look up the manufacturer warranty length through
+a SearXNG instance you run yourself. It is off unless `JERRY_SEARXNG_URL` is set.
+
+```bash
+cd deploy/searxng
+export SEARXNG_SECRET="$(openssl rand -hex 32)"
+docker compose up -d                       # listens on 127.0.0.1:8888 only
+curl -s 'http://127.0.0.1:8888/search?q=sony+warranty&format=json' | head -c 200
+
+export JERRY_SEARXNG_URL=http://127.0.0.1:8888   # then restart jerry-api / the email worker
+```
+
+`deploy/searxng/settings.yml` enables the JSON format and turns off the bot limiter, metrics,
+autocomplete and favicon lookups. SearXNG still queries public search engines on Jerry's
+behalf; Jerry only ever sends it the query below. To run SearXNG on another tailnet machine, set
+`JERRY_SEARXNG_URL` to its `100.x.y.z` address or `*.ts.net` name (for example behind
+`tailscale serve`). Any other host, including LAN and public addresses, is refused at startup.
+
+What goes out, and what comes back:
+
+- One `GET /search?q=...&format=json` per item, never a POST, login, form or click. Redirects
+  and proxy environment variables are ignored, so the request only reaches the configured host.
+- The query is the allowlisted `"{brand} {model} {product} warranty length"`, built from the
+  item's brand, model and name only. The backend re-checks the shape before sending and refuses
+  anything with an `@`, long digit runs, card or account data, or other characters.
+- Every attempt is recorded in `egress_log` with outcome `found`, `not_found` or `error`.
+- Result titles and snippets are scanned for a warranty length ("1 year limited warranty",
+  "24 months"). Only results that mention the brand count; ranges, extended plans, return windows
+  and lifetime warranties are ignored. The best match yields a length in months, the source URL
+  and a confidence:
+  - `high`: two sites agree, or a matching first-party page, with nothing contradicting it.
+  - `medium`: one matching page, or a clear majority. Stored as an unverified `web_lookup`
+    warranty with its source URL.
+  - `low`: a weak match, a tie or conflicting results. Not stored.
+- If nothing is found, or the match is `low`, Jerry creates an Inbox question
+  (`warranty_months`) asking how long the warranty is, with the low-confidence hint offered as a
+  suggestion. Answering with "2 years", "18 months" or "24" stores a verified warranty and its
+  expiry event. If SearXNG is unreachable the lookup is logged as `error` and no question is
+  created.
+
 ## Email ingestion
 
 Forward order emails to a dedicated mailbox with a `Receipts` folder, then run:
@@ -146,4 +194,5 @@ pip install -e ".[dev]"
 pytest
 ```
 
-The suite uses a mock LLM and fake mailbox, so it needs no Ollama, network or Mac.
+The suite uses a mock LLM, a fake mailbox and an in-process fake SearXNG HTTP server, so it
+needs no Ollama, Docker, network or Mac.
