@@ -36,7 +36,7 @@ if [[ ! -f "$ENV_FILE" ]]; then
   umask 077
   cat > "$ENV_FILE" <<EOF
 JERRY_API_TOKEN=$(openssl rand -hex 32)
-JERRY_DB_PATH=$SUPPORT_DIR/jerry.db
+JERRY_DB_PATH="$SUPPORT_DIR/jerry.db"
 JERRY_HOST=127.0.0.1
 JERRY_PORT=8787
 JERRY_OLLAMA_MODEL=qwen3.5:9b
