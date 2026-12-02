@@ -81,6 +81,9 @@ python3.12 -m venv .venv && .venv/bin/pip install -e .
 deploy/macos/install.sh
 ```
 
+- The installer waits for any old job to be fully unloaded, retries `launchctl bootstrap`, kicks
+  the job and only reports success once `http://127.0.0.1:$JERRY_PORT/healthz` answers; otherwise
+  it exits non-zero with the reason and the last log lines.
 - The bearer token and other settings live in
   `~/Library/Application Support/Jerry/jerry.env` (mode 600, generated on first install, never
   committed). The database is `~/Library/Application Support/Jerry/jerry.db`.
