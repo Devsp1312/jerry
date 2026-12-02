@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .enrichment import WarrantyLookupResult
 from .extraction import NormalizedRecord
 
 REQUIRED_FIELDS = ("merchant", "occurred_date", "total")
@@ -65,3 +66,24 @@ def build_questions(record: NormalizedRecord, confidence_threshold: float) -> li
                 )
             )
     return questions
+
+
+def warranty_question(item: dict, found: WarrantyLookupResult | None = None) -> QuestionSpec:
+    """Ask Dev for a warranty length instead of guessing one.
+
+    `found` is a low-confidence web hint; it is offered as a suggestion, never stored.
+    """
+    label = " ".join(p for p in (item.get("brand"), item.get("model") or item.get("name")) if p)
+    if found is None:
+        return QuestionSpec(
+            "warranty_months",
+            f"I couldn't find how long the warranty on {label} lasts. "
+            "How long is it (for example \"2 years\")?",
+        )
+    source = f" ({found.source_url})" if found.source_url else ""
+    return QuestionSpec(
+        "warranty_months",
+        f"I found a possible warranty of {found.duration_months} months for {label}{source} "
+        "but wasn't sure it applies. Is that right?",
+        str(found.duration_months),
+    )
