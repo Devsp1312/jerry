@@ -43,3 +43,8 @@ def test_compose_requires_a_secret_and_mounts_settings(compose):
     assert service["environment"]["SEARXNG_SECRET"].startswith("${SEARXNG_SECRET:?")
     assert any(v.startswith("./settings.yml:/etc/searxng/settings.yml") for v in service["volumes"])
     assert service["environment"]["SEARXNG_LIMITER"] == "false"
+
+
+def test_engines_that_cannot_start_are_removed(settings_yml):
+    removed = set(settings_yml["use_default_settings"]["engines"]["remove"])
+    assert {"wikipedia", "wikidata", "openstreetmap", "ahmia", "torch"} <= removed
