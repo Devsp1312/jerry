@@ -189,6 +189,6 @@ def create_app(
 
     @app.post("/v1/ask", dependencies=auth)
     def ask_question(body: AskRequest, conn: Conn) -> dict[str, Any]:
-        return ask(conn, llm, body.question)
+        return ask(conn, llm, body.question, now=datetime.now(timezone.utc), tz=settings.tz)
 
     return app
