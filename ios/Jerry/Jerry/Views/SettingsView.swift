@@ -36,6 +36,7 @@ struct SettingsView: View {
                 Section("Offline copy") {
                     LabeledContent("Facts cached", value: "\(model.cachedCount)")
                     LabeledContent("Last synced", value: model.lastSync?.formatted(.relative(presentation: .named)) ?? "never")
+                    if let note = model.syncNote { Text(note).font(.footnote).foregroundStyle(.orange) }
                     Button("Sync now") { Task { await model.syncCache() } }.disabled(model.syncing)
                     Button("Clear offline copy", role: .destructive) { model.clearCache() }
                 }

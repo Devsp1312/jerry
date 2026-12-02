@@ -37,6 +37,7 @@ final class AppModel {
     private(set) var lastSync: Date?
     private(set) var cachedCount = 0
     private(set) var syncing = false
+    private(set) var syncNote: String?
 
     // Chat
     var chat: [ChatEntry] = []
@@ -109,6 +110,9 @@ final class AppModel {
             _ = try await client.inbox()
             isOffline = false
             return "Connected. Jerry \(health.version), token accepted."
+        } catch let error as APIError {
+            noteReachability(error)
+            return error.localizedDescription
         } catch {
             return error.localizedDescription
         }
@@ -125,10 +129,24 @@ final class AppModel {
             try cache.replaceAll(with: bundles)
             lastSync = cache.lastSync
             cachedCount = (try? cache.count()) ?? 0
+            syncNote = nil
             isOffline = false
         } catch let error as APIError {
-            if error.isConnectivity { isOffline = true }
-        } catch {}
+            noteReachability(error)
+            if case .server(404, _) = error {
+                syncNote = "This Mac's Jerry service is older than the app and has no offline sync yet. Update Jerry on the Mac."
+            } else if !error.isConnectivity {
+                syncNote = error.localizedDescription
+            }
+        } catch {
+            syncNote = error.localizedDescription
+        }
+    }
+
+    /// Any reply from the Mac, even an error status, proves it is reachable; only a failed
+    /// connection or a gateway error marks the app offline.
+    private func noteReachability(_ error: APIError) {
+        isOffline = error.isConnectivity
     }
 
     func clearCache() {
@@ -144,8 +162,9 @@ final class AppModel {
                 let results = try await client.search(query: query, limit: 50)
                 isOffline = false
                 return (results, false, nil)
-            } catch let error as APIError where error.isConnectivity {
-                isOffline = true
+            } catch let error as APIError {
+                noteReachability(error)
+                if !error.isConnectivity { return ([], false, error.localizedDescription) }
             } catch {
                 return ([], false, error.localizedDescription)
             }
@@ -187,8 +206,8 @@ final class AppModel {
                 chat.append(ChatEntry(kind: .assistant(response.answer)))
             }
         } catch let error as APIError {
+            noteReachability(error)
             if error.isConnectivity {
-                isOffline = true
                 chat.append(ChatEntry(kind: .failure(offlineMessage(for: mode, question: trimmed))))
             } else {
                 chat.append(ChatEntry(kind: .failure(error.localizedDescription)))
@@ -223,17 +242,27 @@ final class AppModel {
         defer { inboxLoading = false }
         await flushPendingReports(client)
         do {
-            async let q = client.inbox()
-            async let p = client.pendingEvents()
-            questions = try await q
-            proposals = try await p
+            questions = try await client.inbox()
             inboxError = nil
             isOffline = false
         } catch let error as APIError {
-            if error.isConnectivity { isOffline = true }
+            noteReachability(error)
             inboxError = error.localizedDescription
+            return
         } catch {
             inboxError = error.localizedDescription
+            return
+        }
+        // Calendar proposals need newer Mac endpoints; an older service just has none to show.
+        do {
+            proposals = try await client.pendingEvents()
+        } catch let error as APIError {
+            noteReachability(error)
+            proposals = []
+            if case .server(404, _) = error { return }
+            if !error.isConnectivity { inboxError = error.localizedDescription }
+        } catch {
+            proposals = []
         }
     }
 
