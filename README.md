@@ -71,6 +71,25 @@ tailscale serve --bg 8787
 Keep one model loaded and the context at 8K (`JERRY_OLLAMA_NUM_CTX`) on a 16 GB machine.
 A lid-closed MacBook Air sleeps unless configured otherwise; see the plan's risk notes.
 
+## Run at login (launchd)
+
+`deploy/macos/install.sh` installs a user LaunchAgent (`com.devpatel.jerry`) that starts Jerry
+at login and restarts it if it crashes. It needs no sudo.
+
+```bash
+python3.12 -m venv .venv && .venv/bin/pip install -e .
+deploy/macos/install.sh
+```
+
+- The bearer token and other settings live in
+  `~/Library/Application Support/Jerry/jerry.env` (mode 600, generated on first install, never
+  committed). The database is `~/Library/Application Support/Jerry/jerry.db`.
+- Logs: `~/Library/Logs/Jerry/jerry.log`.
+- The service stays bound to `127.0.0.1`; use `tailscale serve --bg 8787` to reach it.
+- Stop/remove: `deploy/macos/install.sh uninstall` (keeps data and the env file).
+- Keeping a lid-closed MacBook awake needs sudo (`sudo pmset -a disablesleep 1`, plus
+  `sudo pmset -a sleep 0` on power). The installer never runs sudo; run `pmset -g` to inspect.
+
 ## Configuration
 
 All settings are environment variables.
