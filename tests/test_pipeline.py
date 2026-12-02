@@ -196,10 +196,12 @@ def test_dismiss(settings, conn, llm):
         dismiss_question(conn, questions[0]["id"])
 
 
-def test_output_with_no_facts_is_an_extraction_error(settings, conn):
+def test_output_with_no_facts_is_nothing_to_record_not_an_error(settings, conn):
     llm = MockLLMClient(json_responses=[{"confidence": 0.9}, {}])
-    with pytest.raises(ExtractionError):
-        make_pipeline(settings, llm).ingest_text(conn, "hello there", SUBMITTED_AT)
+    result = make_pipeline(settings, llm).ingest_text(conn, "blorp zzz flarn", SUBMITTED_AT)
+    assert result.status == "nothing_to_record"
+    assert "nothing was saved" in result.note
+    assert len(llm.calls) == 2
     assert conn.execute("SELECT COUNT(*) FROM records").fetchone()[0] == 0
 
 
