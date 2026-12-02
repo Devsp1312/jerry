@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import dataclass, field
 from datetime import date, datetime, tzinfo
 from typing import Any
@@ -15,12 +16,16 @@ from .dates import (
     resolve_date_expression,
     resolve_relative_date,
 )
-from .llm import LLMClient, LLMError, LLMUnavailable
+from .llm import LLMClient, LLMError, LLMTimeout, LLMUnavailable
 from .privacy import apply_gate
 
 
 class ExtractionError(RuntimeError):
     """The model output could not be turned into a valid record."""
+
+
+class InputTooLarge(ExtractionError):
+    """The text is longer than one extraction pass can handle in time."""
 
 
 class ExcludedContent(RuntimeError):
@@ -204,9 +209,11 @@ class NormalizedRecord:
 
 
 SYSTEM_PROMPT = """You extract purchase facts from receipt, order or note text for a personal \
-record keeper. Reply with ONE JSON object and nothing else.
+record keeper. Reply with ONE JSON object and nothing else. Leave out every key whose value \
+would be null, and leave out "extra" unless it holds something. Give each item only its name, \
+quantity and unit_price, plus another item key only when the text states it. Short output matters.
 
-Schema (use null for anything not stated; never guess):
+Schema (anything not stated is simply left out; never guess):
 {
   "merchant": string|null, "category": string|null,
   "occurred_date": "YYYY-MM-DD"|null,
@@ -316,10 +323,31 @@ def normalize(
     )
 
 
+MIN_RETRY_S = 30.0
+
+
 class Extractor:
-    def __init__(self, llm: LLMClient, default_currency: str = "USD") -> None:
+    def __init__(
+        self,
+        llm: LLMClient,
+        default_currency: str = "USD",
+        max_chars: int = 6_000,
+        max_lines: int = 45,
+        budget_s: float = 130.0,
+    ) -> None:
         self._llm = llm
         self._default_currency = default_currency
+        self._max_chars = max_chars
+        self._max_lines = max_lines
+        self._budget_s = budget_s
+
+    def _check_size(self, text: str) -> None:
+        lines = sum(1 for line in text.splitlines() if line.strip())
+        if len(text) > self._max_chars or lines > self._max_lines:
+            raise InputTooLarge(
+                f"this text is too long to read in one go (about {self._max_lines} lines or "
+                f"{self._max_chars} characters at most); send it in smaller parts"
+            )
 
     def extract(
         self,
@@ -329,12 +357,21 @@ class Extractor:
         gate_last4: str | None = None,
         gate_network: str | None = None,
     ) -> NormalizedRecord:
+        self._check_size(gated_text)
         prompt = build_user_prompt(gated_text, submitted_at, tz, self._default_currency)
+        deadline = time.monotonic() + self._budget_s
         last_error: Exception | None = None
-        for _ in range(2):
+        for attempt in range(2):
+            remaining = deadline - time.monotonic()
+            if attempt and remaining < MIN_RETRY_S:
+                break
             try:
-                raw = self._llm.complete_json(SYSTEM_PROMPT, prompt)
+                raw = self._llm.complete_json(SYSTEM_PROMPT, prompt, timeout=remaining)
                 parsed = ExtractedRecord.model_validate(raw)
+            except LLMTimeout as exc:
+                raise InputTooLarge(
+                    "the model took too long on this text; send it in smaller parts"
+                ) from exc
             except LLMUnavailable:
                 raise
             except (LLMError, ValidationError) as exc:

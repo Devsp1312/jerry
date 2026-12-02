@@ -38,7 +38,13 @@ class Pipeline:
         lookup: WarrantyLookup | None = None,
     ) -> None:
         self._settings = settings
-        self._extractor = Extractor(llm, settings.default_currency)
+        self._extractor = Extractor(
+            llm,
+            settings.default_currency,
+            max_chars=settings.max_extract_chars,
+            max_lines=settings.max_extract_lines,
+            budget_s=settings.extract_budget_s,
+        )
         self._lookup = lookup or build_warranty_lookup(settings)
 
     def ingest_text(
