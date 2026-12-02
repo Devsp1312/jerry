@@ -120,7 +120,10 @@ struct SubmitResponse: Codable, Equatable, Sendable {
     var recordId: Int?
     var warnings: [String]
     var record: RecordBundle?
+    var answer: String?
 
+    var isNothingToRecord: Bool { status == "nothing_to_record" }
+    var isQuestion: Bool { status == "question" }
     var isSkippedExcluded: Bool { status == "skipped_excluded" }
 }
 

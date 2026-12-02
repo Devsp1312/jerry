@@ -11,7 +11,8 @@ enum APIError: Error, Equatable, LocalizedError {
         switch self {
         case .notConfigured: return "Set the Mac address and token in Settings."
         case .unauthorized: return "The Mac rejected the token. Check it in Settings."
-        case .server(let status, let detail): return "Mac error \(status): \(detail)"
+        case .server(let status, let detail):
+            return status == 422 ? detail : "Mac error \(status): \(detail)"
         case .network(let message): return "Can't reach the Mac (\(message))."
         case .decoding(let message): return "Unexpected reply from the Mac (\(message))."
         }

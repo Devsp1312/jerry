@@ -190,7 +190,13 @@ final class AppModel {
             case .record:
                 let response = try await client.submit(text: trimmed)
                 isOffline = false
-                if response.isSkippedExcluded {
+                if response.isNothingToRecord {
+                    chat.append(ChatEntry(kind: .assistant(response.note ?? "Nothing to record in that.")))
+                } else if response.isQuestion {
+                    var text = response.note ?? "That looks like a question."
+                    if let answer = response.answer { text = answer + "\n\n(Not saved as a record.)" }
+                    chat.append(ChatEntry(kind: .assistant(text)))
+                } else if response.isSkippedExcluded {
                     chat.append(ChatEntry(kind: .notice(response.note ?? "Skipped excluded document")))
                 } else if let bundle = response.record {
                     chat.append(ChatEntry(kind: .fact(

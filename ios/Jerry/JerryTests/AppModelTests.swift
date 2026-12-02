@@ -56,6 +56,37 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(model.inboxError, "The Mac rejected the token. Check it in Settings.")
     }
 
+    func testGreetingGetsFriendlyReplyNotAnError() async throws {
+        let model = try makeModel(StubTransport { _ in
+            StubTransport.json(["status": "nothing_to_record", "note": "Hi! Send me a receipt.", "record_id": NSNull(),
+                                "warnings": [], "record": NSNull(), "answer": NSNull()])
+        })
+        await model.send("hi", mode: .record)
+        guard case .assistant(let text)? = model.chat.last?.kind else { return XCTFail("expected a friendly reply") }
+        XCTAssertEqual(text, "Hi! Send me a receipt.")
+        XCTAssertFalse(model.chat.contains { if case .failure = $0.kind { return true } else { return false } })
+    }
+
+    func testQuestionInRecordModeShowsTheAnswerAndSavesNothing() async throws {
+        let model = try makeModel(StubTransport { _ in
+            StubTransport.json(["status": "question", "note": "That looks like a question.", "record_id": NSNull(),
+                                "warnings": [], "record": NSNull(), "answer": "Your warranty ends 2027-11-20."])
+        })
+        await model.send("when does my headphone warranty end?", mode: .record)
+        guard case .assistant(let text)? = model.chat.last?.kind else { return XCTFail("expected an answer") }
+        XCTAssertTrue(text.hasPrefix("Your warranty ends 2027-11-20."))
+        XCTAssertFalse(model.chat.contains { if case .fact = $0.kind { return true } else { return false } })
+    }
+
+    func test422ShowsTheMacsFriendlyMessageWithoutErrorPrefix() async throws {
+        let model = try makeModel(StubTransport { _ in
+            StubTransport.json(["detail": "I couldn't read a purchase out of that."], status: 422)
+        })
+        await model.send("some text", mode: .record)
+        guard case .failure(let text)? = model.chat.last?.kind else { return XCTFail("expected failure") }
+        XCTAssertEqual(text, "I couldn't read a purchase out of that.")
+    }
+
     func testSearchWorksAgainstOldServer() async throws {
         let model = try makeModel(oldServer())
         let outcome = await model.search("anything")
