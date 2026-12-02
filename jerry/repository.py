@@ -193,6 +193,49 @@ def get_events(conn: sqlite3.Connection, record_id: int) -> list[dict[str, Any]]
     return result
 
 
+def list_events(conn: sqlite3.Connection, state: str) -> list[dict[str, Any]]:
+    rows = conn.execute(
+        """
+        SELECT e.*, r.merchant AS record_merchant FROM events e
+        JOIN records r ON r.id = e.record_id
+        WHERE e.sync_state = ? AND r.deleted_at IS NULL ORDER BY e.start_at, e.id
+        """,
+        (state,),
+    )
+    result = [dict(r) for r in rows]
+    for e in result:
+        e["all_day"] = bool(e["all_day"])
+    return result
+
+
+def settle_event(
+    conn: sqlite3.Connection, event_id: int, state: str, calendar_event_id: str | None
+) -> bool:
+    """Mark a pending event synced or declined. False if it is missing or already settled."""
+    with conn:
+        cursor = conn.execute(
+            "UPDATE events SET sync_state = ?, calendar_event_id = ?, updated_at = ? "
+            "WHERE id = ? AND sync_state = 'pending_write'",
+            (state, calendar_event_id, utcnow_iso(), event_id),
+        )
+    return cursor.rowcount == 1
+
+
+def window_record_ids(
+    conn: sqlite3.Connection, since: str, limit: int, offset: int
+) -> tuple[list[int], int]:
+    """Ids of live records dated on or after `since` (purchase date, else submission day)."""
+    where = "deleted_at IS NULL AND COALESCE(occurred_date, substr(submitted_at, 1, 10)) >= ?"
+    total = conn.execute(f"SELECT COUNT(*) FROM records WHERE {where}", (since,)).fetchone()[0]
+    rows = conn.execute(
+        f"SELECT id FROM records WHERE {where} "
+        "ORDER BY COALESCE(occurred_date, substr(submitted_at, 1, 10)) DESC, id DESC "
+        "LIMIT ? OFFSET ?",
+        (since, limit, offset),
+    ).fetchall()
+    return [r["id"] for r in rows], total
+
+
 def get_questions(conn: sqlite3.Connection, record_id: int) -> list[dict[str, Any]]:
     rows = conn.execute(
         "SELECT * FROM inbox_questions WHERE record_id = ? ORDER BY id", (record_id,)

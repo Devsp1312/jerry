@@ -2,7 +2,7 @@
 
 import hmac
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Annotated, Any, Iterator
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
@@ -46,6 +46,10 @@ class SubmitResponse(BaseModel):
 
 class AnswerRequest(BaseModel):
     value: str = Field(min_length=1, max_length=500)
+
+
+class EventSyncedRequest(BaseModel):
+    calendar_event_id: str = Field(min_length=1, max_length=200)
 
 
 class AskRequest(BaseModel):
@@ -151,6 +155,37 @@ def create_app(
     ) -> dict[str, Any]:
         results = search_records(conn, q, limit, SearchFilters(category, date_from, date_to))
         return {"query": q, "results": results}
+
+    @app.get("/v1/events", dependencies=auth)
+    def list_events(
+        conn: Conn, state: Annotated[str, Query(pattern="^(pending_write|synced|declined)$")] = "pending_write"
+    ) -> dict[str, Any]:
+        return {"events": repo.list_events(conn, state)}
+
+    @app.post("/v1/events/{event_id}/synced", dependencies=auth)
+    def event_synced(event_id: int, body: EventSyncedRequest, conn: Conn) -> dict[str, str]:
+        if not repo.settle_event(conn, event_id, "synced", body.calendar_event_id):
+            raise HTTPException(status_code=409, detail="event not found or already settled")
+        return {"status": "synced"}
+
+    @app.post("/v1/events/{event_id}/declined", dependencies=auth)
+    def event_declined(event_id: int, conn: Conn) -> dict[str, str]:
+        if not repo.settle_event(conn, event_id, "declined", None):
+            raise HTTPException(status_code=409, detail="event not found or already settled")
+        return {"status": "declined"}
+
+    @app.get("/v1/sync", dependencies=auth)
+    def sync(
+        conn: Conn,
+        days: Annotated[int, Query(ge=1, le=3650)] = 180,
+        limit: Annotated[int, Query(ge=1, le=500)] = 200,
+        offset: Annotated[int, Query(ge=0)] = 0,
+    ) -> dict[str, Any]:
+        """Full bundles of records from the last `days` days, newest first, for the phone cache."""
+        since = (datetime.now(timezone.utc).astimezone(settings.tz).date() - timedelta(days=days))
+        ids, total = repo.window_record_ids(conn, since.isoformat(), limit, offset)
+        bundles = [b for b in (repo.get_bundle(conn, i) for i in ids) if b is not None]
+        return {"since": since.isoformat(), "total": total, "offset": offset, "records": bundles}
 
     @app.post("/v1/ask", dependencies=auth)
     def ask_question(body: AskRequest, conn: Conn) -> dict[str, Any]:
