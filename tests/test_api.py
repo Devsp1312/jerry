@@ -57,6 +57,7 @@ def test_submit_excluded_document_is_skipped(client, llm):
         "record_id": None,
         "warnings": [],
         "record": None,
+        "answer": None,
     }
     assert llm.calls == []
 

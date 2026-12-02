@@ -10,7 +10,8 @@ from datetime import datetime, timezone
 from . import repository as repo
 from .config import Settings
 from .enrichment import WarrantyLookup, is_durable, run_warranty_lookup
-from .extraction import ExcludedContent, Extractor, NormalizedRecord
+from .extraction import ExcludedContent, Extractor, NormalizedRecord, NothingToRecord
+from .intent import NOTHING_REPLY, classify
 from .llm import LLMClient
 from .privacy import SKIPPED_NOTE, apply_gate
 from .questions import build_questions, warranty_question
@@ -64,12 +65,19 @@ class Pipeline:
                 status="skipped_excluded", note=SKIPPED_NOTE, excluded_reasons=gated.reasons
             )
 
+        intent = classify(gated.text)
+        if intent.kind != "record":
+            status = "question" if intent.kind == "question" else "nothing_to_record"
+            return IngestResult(status=status, note=intent.reply)
+
         try:
             normalized = self._extractor.extract(
                 gated.text, submitted_at, tz, gated.card_last4, gated.card_network
             )
         except ExcludedContent:
             return IngestResult(status="skipped_excluded", note=SKIPPED_NOTE)
+        except NothingToRecord:
+            return IngestResult(status="nothing_to_record", note=NOTHING_REPLY)
 
         record_id = self._persist(conn, normalized, source_type, submitted_at)
         self._enrich(conn, record_id, normalized)
