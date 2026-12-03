@@ -17,7 +17,9 @@ def connect(db_path: str | Path) -> sqlite3.Connection:
     path = Path(db_path)
     if str(path) != ":memory:":
         path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(path), timeout=10.0)
+    # FastAPI runs a sync dependency's setup, the endpoint and its teardown on whichever worker
+    # thread is free, so one request's connection can be touched by several threads (never at once).
+    conn = sqlite3.connect(str(path), timeout=10.0, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode = WAL")
     conn.execute("PRAGMA foreign_keys = ON")

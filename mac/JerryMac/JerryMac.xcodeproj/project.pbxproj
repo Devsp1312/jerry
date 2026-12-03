@@ -1,0 +1,489 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1A076759A48D07EC5A54C94D /* JerryMacTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAFE2E0E580531C7AEDE7862 /* JerryMacTests.swift */; };
+		28B071D8ED87E43FCD631CF7 /* ActivityModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E5359425A15BC9032BBE05E /* ActivityModels.swift */; };
+		296462F327054A9FAACD460E /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C63C1C67FB23F4A7A0702910 /* APIClient.swift */; };
+		29C8FEBCB8E85921CB99DD38 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDA9ABF53D5AFF6CE47FA6BC /* Keychain.swift */; };
+		5065C52A7B5B937FFA7A5DAD /* SelfCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E59D95471FE27DA303B424B /* SelfCheck.swift */; };
+		58B4FC11F7EAFDBFF04CAB3A /* APIModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4AEB46D3D310BC1DCE6E93A /* APIModels.swift */; };
+		5AD7FD114D7AEE72DF3294D3 /* ActivityList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48BEFCA9F708154DBF6A6EFC /* ActivityList.swift */; };
+		6054F9575864B281F5DA971D /* JerryMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C41CD4BADCC6A0AF5CEBD09 /* JerryMacApp.swift */; };
+		65B5C9229665D1B817AD247D /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93C5CA920F65DACAF5F70200 /* Config.swift */; };
+		6A26FD0C8C4A0EC42DDFF27A /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55EF6D789F05E1F162C236A5 /* Formatting.swift */; };
+		A9C26077A4CDE7FD628EF9B8 /* MenuBarAndSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B92386CC9470DF3A1870AF /* MenuBarAndSettings.swift */; };
+		C48E6502632DB1EEA2B2FC6E /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8001A35840FA99E78912DE6D /* ContentView.swift */; };
+		E1410F0AC69891AA68921A72 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2694CA530C691AF66891103A /* Assets.xcassets */; };
+		E4991E1CA735EE2AE6823292 /* SubmissionDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7427EA136AA1676317B7306B /* SubmissionDetail.swift */; };
+		E640C143F86B198D6EA1797B /* ActivityStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FEF83D46D07BD0AD75F67DF /* ActivityStore.swift */; };
+		EECCEF2107374E76F5D2FEAE /* InboxAndCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49BEC0B3475BCD6F80060A19 /* InboxAndCalendar.swift */; };
+		EFD0D7DA1710872F799A5AB2 /* SidebarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 685D8ED2F63FA460C73B1860 /* SidebarItem.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		23114D284F081EF27F07654E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4F44475E69874DC81529837E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EA402C232F916A3136A01152;
+			remoteInfo = JerryMac;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		03B92386CC9470DF3A1870AF /* MenuBarAndSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarAndSettings.swift; sourceTree = "<group>"; };
+		0E5359425A15BC9032BBE05E /* ActivityModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ActivityModels.swift; path = ../../ios/Jerry/Jerry/Models/ActivityModels.swift; sourceTree = "<group>"; };
+		128122A56E9C72A738D7091E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		268505E0E0F921EDB7781574 /* JerryMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JerryMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2694CA530C691AF66891103A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		3C41CD4BADCC6A0AF5CEBD09 /* JerryMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JerryMacApp.swift; sourceTree = "<group>"; };
+		3E59D95471FE27DA303B424B /* SelfCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelfCheck.swift; sourceTree = "<group>"; };
+		48BEFCA9F708154DBF6A6EFC /* ActivityList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityList.swift; sourceTree = "<group>"; };
+		49BEC0B3475BCD6F80060A19 /* InboxAndCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxAndCalendar.swift; sourceTree = "<group>"; };
+		4FEF83D46D07BD0AD75F67DF /* ActivityStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityStore.swift; sourceTree = "<group>"; };
+		55EF6D789F05E1F162C236A5 /* Formatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatting.swift; sourceTree = "<group>"; };
+		5735E178EC971841E79FB3CC /* JerryMacTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = JerryMacTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		685D8ED2F63FA460C73B1860 /* SidebarItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarItem.swift; sourceTree = "<group>"; };
+		7427EA136AA1676317B7306B /* SubmissionDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubmissionDetail.swift; sourceTree = "<group>"; };
+		8001A35840FA99E78912DE6D /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		93C5CA920F65DACAF5F70200 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
+		AAFE2E0E580531C7AEDE7862 /* JerryMacTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JerryMacTests.swift; sourceTree = "<group>"; };
+		B4AEB46D3D310BC1DCE6E93A /* APIModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = APIModels.swift; path = ../../ios/Jerry/Jerry/Models/APIModels.swift; sourceTree = "<group>"; };
+		C63C1C67FB23F4A7A0702910 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = APIClient.swift; path = ../../ios/Jerry/Jerry/Services/APIClient.swift; sourceTree = "<group>"; };
+		EDA9ABF53D5AFF6CE47FA6BC /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Keychain.swift; path = ../../ios/Jerry/Jerry/Services/Keychain.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		03829108C42F8E0E44CD50EE /* JerryMacTests */ = {
+			isa = PBXGroup;
+			children = (
+				AAFE2E0E580531C7AEDE7862 /* JerryMacTests.swift */,
+			);
+			path = JerryMacTests;
+			sourceTree = "<group>";
+		};
+		5B90D21565EB53D00B69EDDD /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				48BEFCA9F708154DBF6A6EFC /* ActivityList.swift */,
+				8001A35840FA99E78912DE6D /* ContentView.swift */,
+				49BEC0B3475BCD6F80060A19 /* InboxAndCalendar.swift */,
+				03B92386CC9470DF3A1870AF /* MenuBarAndSettings.swift */,
+				685D8ED2F63FA460C73B1860 /* SidebarItem.swift */,
+				7427EA136AA1676317B7306B /* SubmissionDetail.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		91C8C961603F563DE83223F1 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				0E5359425A15BC9032BBE05E /* ActivityModels.swift */,
+				C63C1C67FB23F4A7A0702910 /* APIClient.swift */,
+				B4AEB46D3D310BC1DCE6E93A /* APIModels.swift */,
+				EDA9ABF53D5AFF6CE47FA6BC /* Keychain.swift */,
+			);
+			name = Shared;
+			sourceTree = "<group>";
+		};
+		C19C19C0E7F01F00C3E528CB /* JerryMac */ = {
+			isa = PBXGroup;
+			children = (
+				4FEF83D46D07BD0AD75F67DF /* ActivityStore.swift */,
+				2694CA530C691AF66891103A /* Assets.xcassets */,
+				93C5CA920F65DACAF5F70200 /* Config.swift */,
+				55EF6D789F05E1F162C236A5 /* Formatting.swift */,
+				128122A56E9C72A738D7091E /* Info.plist */,
+				3C41CD4BADCC6A0AF5CEBD09 /* JerryMacApp.swift */,
+				3E59D95471FE27DA303B424B /* SelfCheck.swift */,
+				5B90D21565EB53D00B69EDDD /* Views */,
+			);
+			path = JerryMac;
+			sourceTree = "<group>";
+		};
+		DBB9EB323BE22F33469DA571 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				268505E0E0F921EDB7781574 /* JerryMac.app */,
+				5735E178EC971841E79FB3CC /* JerryMacTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E57BF4F9BD14BCA793A2325F = {
+			isa = PBXGroup;
+			children = (
+				C19C19C0E7F01F00C3E528CB /* JerryMac */,
+				03829108C42F8E0E44CD50EE /* JerryMacTests */,
+				91C8C961603F563DE83223F1 /* Shared */,
+				DBB9EB323BE22F33469DA571 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		77ED76B44F47396EAC22D39D /* JerryMacTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A3C9FA9A79ACCD2689DFBDB5 /* Build configuration list for PBXNativeTarget "JerryMacTests" */;
+			buildPhases = (
+				0403FF0BEE0CA3B7BD4DA676 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F64EE0BC6BB4B8D90CFCF222 /* PBXTargetDependency */,
+			);
+			name = JerryMacTests;
+			packageProductDependencies = (
+			);
+			productName = JerryMacTests;
+			productReference = 5735E178EC971841E79FB3CC /* JerryMacTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		EA402C232F916A3136A01152 /* JerryMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E8190AB23EACF8DFCA9C2290 /* Build configuration list for PBXNativeTarget "JerryMac" */;
+			buildPhases = (
+				8D936C4CB17ED55104FEDBF2 /* Sources */,
+				9510C3BDB921E7963C304AC2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = JerryMac;
+			packageProductDependencies = (
+			);
+			productName = JerryMac;
+			productReference = 268505E0E0F921EDB7781574 /* JerryMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4F44475E69874DC81529837E /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					EA402C232F916A3136A01152 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 365447BA362B4CE1BA9E5BB6 /* Build configuration list for PBXProject "JerryMac" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = E57BF4F9BD14BCA793A2325F;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = DBB9EB323BE22F33469DA571 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				EA402C232F916A3136A01152 /* JerryMac */,
+				77ED76B44F47396EAC22D39D /* JerryMacTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9510C3BDB921E7963C304AC2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E1410F0AC69891AA68921A72 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0403FF0BEE0CA3B7BD4DA676 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1A076759A48D07EC5A54C94D /* JerryMacTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8D936C4CB17ED55104FEDBF2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				296462F327054A9FAACD460E /* APIClient.swift in Sources */,
+				58B4FC11F7EAFDBFF04CAB3A /* APIModels.swift in Sources */,
+				5AD7FD114D7AEE72DF3294D3 /* ActivityList.swift in Sources */,
+				28B071D8ED87E43FCD631CF7 /* ActivityModels.swift in Sources */,
+				E640C143F86B198D6EA1797B /* ActivityStore.swift in Sources */,
+				65B5C9229665D1B817AD247D /* Config.swift in Sources */,
+				C48E6502632DB1EEA2B2FC6E /* ContentView.swift in Sources */,
+				6A26FD0C8C4A0EC42DDFF27A /* Formatting.swift in Sources */,
+				EECCEF2107374E76F5D2FEAE /* InboxAndCalendar.swift in Sources */,
+				6054F9575864B281F5DA971D /* JerryMacApp.swift in Sources */,
+				29C8FEBCB8E85921CB99DD38 /* Keychain.swift in Sources */,
+				A9C26077A4CDE7FD628EF9B8 /* MenuBarAndSettings.swift in Sources */,
+				5065C52A7B5B937FFA7A5DAD /* SelfCheck.swift in Sources */,
+				EFD0D7DA1710872F799A5AB2 /* SidebarItem.swift in Sources */,
+				E4991E1CA735EE2AE6823292 /* SubmissionDetail.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F64EE0BC6BB4B8D90CFCF222 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EA402C232F916A3136A01152 /* JerryMac */;
+			targetProxy = 23114D284F081EF27F07654E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		20A95515EC7CBC16A1FBB2EE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		6CF017A451361E3D9944E33E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.devpatel.jerry.mac.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Jerry.app/Contents/MacOS/Jerry";
+			};
+			name = Debug;
+		};
+		7D23CCFB24833F91A9C58CCA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.devpatel.jerry.mac.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Jerry.app/Contents/MacOS/Jerry";
+			};
+			name = Release;
+		};
+		84088F5A9DB44E782CC97EDB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		BA22EDDA5A762D63B24EF2A8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = JerryMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.devpatel.jerry.mac;
+				PRODUCT_NAME = Jerry;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		C55BA89DEC2E51E4F9C4A3F8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = JerryMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.devpatel.jerry.mac;
+				PRODUCT_NAME = Jerry;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		365447BA362B4CE1BA9E5BB6 /* Build configuration list for PBXProject "JerryMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				20A95515EC7CBC16A1FBB2EE /* Debug */,
+				84088F5A9DB44E782CC97EDB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A3C9FA9A79ACCD2689DFBDB5 /* Build configuration list for PBXNativeTarget "JerryMacTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6CF017A451361E3D9944E33E /* Debug */,
+				7D23CCFB24833F91A9C58CCA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E8190AB23EACF8DFCA9C2290 /* Build configuration list for PBXNativeTarget "JerryMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BA22EDDA5A762D63B24EF2A8 /* Debug */,
+				C55BA89DEC2E51E4F9C4A3F8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 4F44475E69874DC81529837E /* Project object */;
+}

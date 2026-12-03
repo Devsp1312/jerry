@@ -157,3 +157,32 @@ def test_logging_failure_does_not_break_submit(settings, llm, monkeypatch):
     monkeypatch.setattr(repository, "insert_submission", boom)
     client = TestClient(create_app(settings, llm))
     assert post(client, "hi").status_code == 200
+
+
+def test_connection_can_be_closed_from_another_thread(settings):
+    import threading
+
+    init_db(settings.db_path)
+    conn = connect(settings.db_path)
+    errors: list[Exception] = []
+
+    def use_and_close():
+        try:
+            conn.execute("SELECT 1").fetchone()
+            conn.close()
+        except Exception as exc:  # pragma: no cover - the failure being guarded against
+            errors.append(exc)
+
+    thread = threading.Thread(target=use_and_close)
+    thread.start()
+    thread.join()
+    assert errors == []
+
+
+def test_concurrent_reads_all_succeed(client):
+    from concurrent.futures import ThreadPoolExecutor
+
+    paths = ["/v1/activity", "/v1/inbox?status=open", "/v1/events?state=pending_write"] * 12
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        codes = list(pool.map(lambda p: client.get(p, headers=AUTH).status_code, paths))
+    assert set(codes) == {200}

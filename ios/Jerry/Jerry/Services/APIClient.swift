@@ -90,8 +90,17 @@ struct APIClient: Sendable {
     }
 
     func pendingEvents() async throws -> [CalendarProposal] {
-        let response: EventsResponse = try await request("GET", "/v1/events", query: [("state", "pending_write")])
+        try await events(state: "pending_write")
+    }
+
+    func events(state: String) async throws -> [CalendarProposal] {
+        let response: EventsResponse = try await request("GET", "/v1/events", query: [("state", state)])
         return response.events
+    }
+
+    /// Read-only log of every submission, newest first (Mac viewer; needs a service with `/v1/activity`).
+    func activity(limit: Int = 200, offset: Int = 0) async throws -> ActivityResponse {
+        try await request("GET", "/v1/activity", query: [("limit", String(limit)), ("offset", String(offset))])
     }
 
     func markEventSynced(id: Int, calendarEventId: String) async throws {
