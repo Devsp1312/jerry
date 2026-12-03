@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0510BD185679D4D9EC3DD439 /* APIModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF3CF0E395343FEAAB849BB9 /* APIModels.swift */; };
+		19A8B4B87D003C4934BEFC65 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D725031789FAFE30E60B8E0F /* Assets.xcassets */; };
 		20F000D6BDFF6177D3AFCAB2 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9493FA9B5EB5B8AE2D93406 /* Keychain.swift */; };
 		21B8B7C8C1E4F403E2DFB4BC /* FactViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88B25F1621BD3A49812D1A1F /* FactViews.swift */; };
 		235DC60EF8DB308627304250 /* ReceiptScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED71F40A8811E1ACB9D29A2B /* ReceiptScanner.swift */; };
@@ -56,6 +57,7 @@
 		B72C1B4BCEAA45E9F1F001B1 /* FactCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FactCacheTests.swift; sourceTree = "<group>"; };
 		C746543FD79C712B38AF705E /* StubTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StubTransport.swift; sourceTree = "<group>"; };
 		D667CFF29C39101A8424E06C /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		D725031789FAFE30E60B8E0F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D9493FA9B5EB5B8AE2D93406 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		DF3CF0E395343FEAAB849BB9 /* APIModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIModels.swift; sourceTree = "<group>"; };
 		DF818B30FD35C171F761D393 /* InboxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxView.swift; sourceTree = "<group>"; };
@@ -80,6 +82,7 @@
 		618B51EE64D6F11519737489 /* Jerry */ = {
 			isa = PBXGroup;
 			children = (
+				D725031789FAFE30E60B8E0F /* Assets.xcassets */,
 				7B63EBFF5E27D9D739E002DA /* Info.plist */,
 				5E5E00FB932D99AAC735C32C /* JerryApp.swift */,
 				A302E2C8EC672007725A6400 /* Models */,
@@ -166,6 +169,7 @@
 			buildConfigurationList = 53D0F44BD27FAE616ACBAB8C /* Build configuration list for PBXNativeTarget "Jerry" */;
 			buildPhases = (
 				B33055DCD0804801A8E66B81 /* Sources */,
+				A51A064B5BC21B155B28AC0A /* Resources */,
 			);
 			buildRules = (
 			);
@@ -216,6 +220,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A51A064B5BC21B155B28AC0A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				19A8B4B87D003C4934BEFC65 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		3A953677B000C2D587D7BFEC /* Sources */ = {
