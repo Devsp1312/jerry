@@ -10,9 +10,15 @@ from datetime import datetime, timezone
 from . import repository as repo
 from .config import Settings
 from .enrichment import WarrantyLookup, is_durable, run_warranty_lookup
-from .extraction import ExcludedContent, Extractor, NormalizedRecord, NothingToRecord
+from .extraction import (
+    ExcludedContent,
+    ExtractionError,
+    Extractor,
+    NormalizedRecord,
+    NothingToRecord,
+)
 from .intent import NOTHING_REPLY, classify
-from .llm import LLMClient
+from .llm import LLMClient, LLMError, LLMUnavailable
 from .privacy import SKIPPED_NOTE, apply_gate
 from .questions import build_questions, warranty_question
 from .searxng import build_warranty_lookup
@@ -29,6 +35,24 @@ class IngestResult:
     note: str | None = None
     warnings: list[str] = field(default_factory=list)
     excluded_reasons: list[str] = field(default_factory=list)
+    preview: str | None = None
+
+
+PREVIEW_CHARS = 120
+
+
+def _preview(text: str) -> str:
+    return " ".join(text.split())[:PREVIEW_CHARS]
+
+
+def _error_kind(exc: Exception) -> str:
+    if isinstance(exc, LLMUnavailable):
+        return "model_unavailable"
+    if isinstance(exc, LLMError):
+        return "model_error"
+    if isinstance(exc, ExtractionError):
+        return "extraction_failed"
+    return "internal_error"
 
 
 class Pipeline:
@@ -43,6 +67,59 @@ class Pipeline:
         self._lookup = lookup or build_warranty_lookup(settings)
 
     def ingest_text(
+        self,
+        conn: sqlite3.Connection,
+        text: str,
+        submitted_at: datetime | None = None,
+        source_type: str = "text",
+    ) -> IngestResult:
+        """Run the pipeline and leave one text-free row in `submissions` for every outcome."""
+        try:
+            result = self._ingest(conn, text, submitted_at, source_type)
+        except Exception as exc:
+            self._log_submission(
+                conn, submitted_at, source_type, "error", len(text), error_kind=_error_kind(exc)
+            )
+            raise
+        self._log_submission(
+            conn,
+            submitted_at,
+            source_type,
+            "stored" if result.status == "stored" else result.status,
+            len(text),
+            record_id=result.record_id,
+            note=result.note,
+            preview=result.preview,
+        )
+        return result
+
+    def _log_submission(
+        self,
+        conn: sqlite3.Connection,
+        submitted_at: datetime | None,
+        source_type: str,
+        status: str,
+        input_chars: int,
+        **fields: object,
+    ) -> None:
+        if source_type not in SOURCE_TYPES:
+            return
+        when = submitted_at or datetime.now(timezone.utc)
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=self._settings.tz)
+        try:
+            repo.insert_submission(
+                conn,
+                submitted_at=when,
+                source_type=source_type,
+                status=status,
+                input_chars=input_chars,
+                **fields,
+            )
+        except sqlite3.Error as exc:
+            log.warning("could not log submission: %s", exc.__class__.__name__)
+
+    def _ingest(
         self,
         conn: sqlite3.Connection,
         text: str,
@@ -68,7 +145,7 @@ class Pipeline:
         intent = classify(gated.text)
         if intent.kind != "record":
             status = "question" if intent.kind == "question" else "nothing_to_record"
-            return IngestResult(status=status, note=intent.reply)
+            return IngestResult(status=status, note=intent.reply, preview=_preview(gated.text))
 
         try:
             normalized = self._extractor.extract(
