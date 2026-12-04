@@ -110,3 +110,100 @@ final class ActivityStoreTests: XCTestCase {
         XCTAssertEqual(store.unseenCount, 0)
     }
 }
+
+final class MoneyAndCalendarTests: XCTestCase {
+    func testUSDAndINRFormatting() {
+        XCTAssertEqual(Money.format(1234.5, currency: "USD"), "$1,234.50")
+        XCTAssertEqual(Money.format(123456, currency: "INR"), "₹1,23,456.00")
+        XCTAssertEqual(Money.format(12345678.9, currency: "inr"), "₹1,23,45,678.90")
+        XCTAssertEqual(Money.format(999, currency: "INR"), "₹999.00")
+        XCTAssertEqual(Money.format(-1500, currency: "INR"), "-₹1,500.00")
+    }
+
+    func testUnsupportedOrMissingCurrencyShowsUSD() {
+        XCTAssertEqual(Money.format(20, currency: nil), "$20.00")
+        XCTAssertEqual(Money.format(20, currency: "EUR"), "$20.00")
+        XCTAssertEqual(Fmt.money(89, currency: "INR"), "₹89.00")
+    }
+
+    func testDayParsingUsesTheLocalCalendar() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/New_York")!
+        let date = try XCTUnwrap(CalendarDay.date(from: "2026-12-24", calendar: calendar))
+        let parts = calendar.dateComponents([.year, .month, .day, .hour], from: date)
+        XCTAssertEqual([parts.year, parts.month, parts.day, parts.hour], [2026, 12, 24, 0])
+        XCTAssertEqual(CalendarDay.date(from: "2026-12-24T09:00:00-05:00", calendar: calendar), date)
+        XCTAssertNil(CalendarDay.date(from: "soon", calendar: calendar))
+        XCTAssertNil(CalendarDay.date(from: nil, calendar: calendar))
+    }
+
+    func testCalshowURLCountsSecondsFromTheReferenceDate() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let url = try XCTUnwrap(CalendarDay.calshowURL(for: "2001-01-02", calendar: calendar))
+        XCTAssertEqual(url.absoluteString, "calshow:86400")
+    }
+
+    func testAppleScriptTargetsThatDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let date = try XCTUnwrap(CalendarDay.date(from: "2027-03-09", calendar: calendar))
+        let script = CalendarOpener.script(for: date, calendar: calendar)
+        XCTAssertTrue(script.contains("set year of d to 2027"))
+        XCTAssertTrue(script.contains("set month of d to 3"))
+        XCTAssertTrue(script.contains("set day of d to 9"))
+        XCTAssertTrue(script.contains("view calendar at d"))
+    }
+}
+
+final class EmailStatusTests: XCTestCase {
+    private func decode(_ json: String) throws -> EmailStatus {
+        try JSONCoding.decoder.decode(EmailStatus.self, from: Data(json.utf8))
+    }
+
+    func testDecodesWorkerStatus() throws {
+        let status = try decode("""
+        {"state":"ok","configured":true,"mailbox":"jerry@example.com","host":"imap.example.com","folder":"INBOX",
+         "poll_interval_s":300,"last_ok_at":"2026-12-03T22:00:00+00:00","last_error":null,
+         "totals":{"seen":5,"ingested":3,"duplicates":2},"stale":false}
+        """)
+        XCTAssertEqual(status.mailbox, "jerry@example.com")
+        XCTAssertEqual(status.totals?.ingested, 3)
+        XCTAssertEqual(status.headline, "Checking the mailbox")
+    }
+
+    func testUnconfiguredAndErrorWording() throws {
+        let idle = try decode(#"{"state":"not_configured","configured":false}"#)
+        XCTAssertEqual(idle.headline, "Waiting for mailbox details")
+        XCTAssertTrue(idle.explanation.contains("setup-email.sh"))
+        let bad = try decode(#"{"state":"error","configured":true,"last_error":"login_failed"}"#)
+        XCTAssertTrue(bad.explanation.contains("app password"))
+        let off = try decode(#"{"state":"not_running","configured":false}"#)
+        XCTAssertEqual(off.headline, "Email is not set up")
+    }
+
+    @MainActor
+    func testStoreKeepsWorkingWhenServiceHasNoEmailEndpoint() async {
+        let transport = StubTransport2 { request in
+            switch request.url!.path {
+            case "/v1/activity": return (200, #"{"total":0,"latest_id":0,"offset":0,"items":[]}"#)
+            case "/v1/inbox": return (200, #"{"questions":[]}"#)
+            case "/v1/email/status": return (200, #"{"state":"not_configured","configured":false}"#)
+            default: return (200, #"{"events":[]}"#)
+            }
+        }
+        let client = APIClient(baseURL: URL(string: "http://127.0.0.1:8787")!, token: "t", transport: transport)
+        let store = ActivityStore(makeClient: { (client, nil) })
+        await store.refresh()
+        XCTAssertEqual(store.connection, .connected)
+        XCTAssertEqual(store.emailStatus?.state, "not_configured")
+    }
+}
+
+private struct StubTransport2: HTTPTransport {
+    let handler: @Sendable (URLRequest) -> (Int, String)
+    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let (status, body) = handler(request)
+        return (Data(body.utf8), HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!)
+    }
+}

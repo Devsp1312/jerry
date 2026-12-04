@@ -9,11 +9,12 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from . import __version__
+from . import email_worker
 from . import repository as repo
 from .config import ConfigError, Settings
 from .db import connect, init_db
 from .enrichment import WarrantyLookup
-from .extraction import ExtractionError
+from .extraction import ExtractionError, InputTooLarge
 from .inbox import (
     InboxConflict,
     InboxNotFound,
@@ -100,6 +101,8 @@ def create_app(
             result = pipeline.ingest_text(conn, body.text, body.submitted_at, body.source_type)
         except LLMError as exc:
             raise HTTPException(status_code=503, detail=f"local model unavailable: {exc}") from exc
+        except InputTooLarge as exc:
+            raise HTTPException(status_code=413, detail=str(exc)) from exc
         except ExtractionError as exc:
             raise HTTPException(
                 status_code=422,
@@ -139,6 +142,27 @@ def create_app(
         for row in rows:
             row["record"] = repo.get_bundle(conn, row["record_id"]) if row["record_id"] else None
         return {"total": total, "latest_id": latest_id, "offset": offset, "items": rows}
+
+    @app.get("/v1/email/status", dependencies=auth)
+    def email_status(conn: Conn) -> dict[str, Any]:
+        """State of the IMAP worker as it last reported it. Counts only; no mailbox content."""
+        data = email_worker.read_status(conn)
+        if data is None:
+            return {
+                "state": "not_running",
+                "configured": email_worker.is_configured(settings),
+                "mailbox": None, "host": None, "folder": settings.imap_folder,
+                "poll_interval_s": settings.imap_poll_interval_s,
+                "updated_at": None, "last_poll_at": None, "last_ok_at": None,
+                "last_error": None, "last_error_at": None, "last_stats": None,
+                "totals": None, "stale": True,
+            }
+        updated = datetime.fromisoformat(data["updated_at"]) if data.get("updated_at") else None
+        limit = 3 * int(data.get("poll_interval_s") or 300) + 60
+        data["stale"] = updated is None or (datetime.now(timezone.utc) - updated).total_seconds() > limit
+        if data["stale"]:
+            data["state"] = "not_running"
+        return data
 
     @app.get("/v1/records/{record_id}", dependencies=auth)
     def get_record(record_id: int, conn: Conn) -> dict[str, Any]:

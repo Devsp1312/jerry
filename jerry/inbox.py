@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 from . import repository as repo
 from .dates import add_months, is_plausible_purchase_date, resolve_date_expression
+from .currency import normalize_currency
 from .db import utcnow_iso
 from .extraction import parse_money
 from .privacy import apply_gate
@@ -74,7 +75,10 @@ def _parse_record_value(
             raise InboxValidation("provide only the last four digits")
         return digits
     if field_path == "currency":
-        return _clean_text(value).upper()[:3]
+        code = normalize_currency(_clean_text(value))
+        if code is None:
+            raise InboxValidation("currency must be USD or INR")
+        return code
     if field_path in TEXT_FIELDS:
         return _clean_text(value)
     raise InboxValidation(f"field {field_path!r} cannot be answered")

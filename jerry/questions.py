@@ -65,7 +65,21 @@ def build_questions(record: NormalizedRecord, confidence_threshold: float) -> li
                     suggested,
                 )
             )
+    currency_prompt = _currency_prompt(record, subject)
+    if currency_prompt:
+        questions.append(QuestionSpec("currency", currency_prompt, record.currency))
     return questions
+
+
+def _currency_prompt(record: NormalizedRecord, subject: str) -> str | None:
+    used = f"I used {record.currency} for now."
+    if "currency_unsupported" in record.warnings:
+        return f"Jerry only handles USD and INR, and {subject} used another currency. Is it USD or INR? {used}"
+    if "currency_ambiguous" in record.warnings:
+        return f"I saw both $ and \u20b9 for {subject}. Is the currency USD or INR? {used}"
+    if "currency_unknown" in record.warnings:
+        return f"I couldn't tell the currency for {subject}. Is it USD or INR? {used}"
+    return None
 
 
 def warranty_question(item: dict, found: WarrantyLookupResult | None = None) -> QuestionSpec:

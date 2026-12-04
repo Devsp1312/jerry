@@ -21,6 +21,8 @@ targets:
         group: Shared
       - path: ../../ios/Jerry/Jerry/Models/ActivityModels.swift
         group: Shared
+      - path: ../../ios/Jerry/Jerry/Models/MoneyAndDates.swift
+        group: Shared
       - path: ../../ios/Jerry/Jerry/Services/APIClient.swift
         group: Shared
       - path: ../../ios/Jerry/Jerry/Services/Keychain.swift
@@ -41,6 +43,7 @@ targets:
       properties:
         CFBundleDisplayName: Jerry
         LSApplicationCategoryType: public.app-category.productivity
+        NSAppleEventsUsageDescription: Jerry asks Calendar to show the day you click.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
   JerryMacTests:

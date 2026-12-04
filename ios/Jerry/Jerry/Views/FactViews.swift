@@ -1,5 +1,30 @@
 import SwiftUI
 
+/// A date that opens Apple Calendar on that day when tapped (`calshow:`). The existing
+/// "Add to Calendar" flow is unchanged; this only jumps to the day for a look.
+struct DateLink: View {
+    let iso: String?
+    let text: String
+    var systemImage: String?
+
+    var body: some View {
+        if let url = CalendarDay.calshowURL(for: iso) {
+            Link(destination: url) {
+                if let systemImage {
+                    Label(text, systemImage: systemImage)
+                } else {
+                    Text(text)
+                }
+            }
+            .accessibilityHint("Opens Calendar on this day")
+        } else if let systemImage {
+            Label(text, systemImage: systemImage)
+        } else {
+            Text(text)
+        }
+    }
+}
+
 struct FactCard: View {
     let fact: FactSummary
     var title: String?
@@ -13,7 +38,7 @@ struct FactCard: View {
                 if let total = FactFormatting.money(fact.total, currency: fact.currency) { Text(total).font(.headline) }
             }
             if let date = FactFormatting.day(fact.occurredDate) {
-                Text(date).font(.subheadline).foregroundStyle(.secondary)
+                DateLink(iso: fact.occurredDate, text: date).font(.subheadline)
             } else {
                 Text("Date unknown").font(.subheadline).foregroundStyle(.orange)
             }
@@ -21,13 +46,13 @@ struct FactCard: View {
                 Text("• " + itemLabel(item)).font(.subheadline)
             }
             ForEach(Array(fact.warranties.enumerated()), id: \.offset) { _, w in
-                Label(warrantyLabel(w), systemImage: "checkmark.shield").font(.footnote)
+                DateLink(iso: w.endDate, text: warrantyLabel(w), systemImage: "checkmark.shield").font(.footnote)
             }
             if let deadline = FactFormatting.day(fact.returnDeadline) {
-                Label("Return by \(deadline)", systemImage: "arrow.uturn.left").font(.footnote)
+                DateLink(iso: fact.returnDeadline, text: "Return by \(deadline)", systemImage: "arrow.uturn.left").font(.footnote)
             }
             if let eta = FactFormatting.day(fact.deliveryEta) {
-                Label("Delivery \(eta)", systemImage: "shippingbox").font(.footnote)
+                DateLink(iso: fact.deliveryEta, text: "Delivery \(eta)", systemImage: "shippingbox").font(.footnote)
             }
             HStack(spacing: 12) {
                 if let order = fact.orderNumber { Text("Order \(order)") }
@@ -65,7 +90,7 @@ struct ProposalCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Label(proposal.title, systemImage: "calendar.badge.plus").font(.subheadline.weight(.semibold))
             if let day = FactFormatting.day(proposal.startAt) {
-                Text(day + " · all day").font(.footnote).foregroundStyle(.secondary)
+                DateLink(iso: proposal.startAt, text: day + " · all day", systemImage: "calendar").font(.footnote)
             }
             switch state {
             case .added:

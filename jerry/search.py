@@ -8,6 +8,7 @@ from datetime import datetime, timezone, tzinfo
 from typing import Any
 
 from . import repository as repo
+from .currency import format_money
 from .dates import find_past_date_phrase
 from .llm import LLMClient, LLMError
 
@@ -120,7 +121,7 @@ def format_fact(summary: dict[str, Any]) -> str:
     parts.append(f"merchant: {summary['merchant'] or 'unknown'}")
     parts.append(f"date: {summary['occurred_date'] or 'unknown'}")
     if summary["total"] is not None:
-        parts.append(f"total: {summary['total']:.2f} {summary['currency'] or ''}".strip())
+        parts.append(f"total: {format_money(summary['total'], summary['currency'])}")
     if summary["category"]:
         parts.append(f"category: {summary['category']}")
     if summary["items"]:

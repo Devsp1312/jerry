@@ -50,7 +50,7 @@ struct QuestionDetail: View {
             Section {
                 Text(question.prompt).font(.title3.bold())
                 LabeledContent("About", value: question.recordMerchant ?? "Record #\(question.recordId)")
-                if let date = Fmt.day(question.recordOccurredDate) { LabeledContent("Purchased", value: date) }
+                DateRow(label: "Purchased", iso: question.recordOccurredDate)
                 LabeledContent("Field", value: question.fieldPath.humanized)
                 if let suggestion = question.suggestedValue { LabeledContent("Suggested", value: suggestion) }
                 LabeledContent("Asked", value: Fmt.moment(question.createdAt))
@@ -128,7 +128,7 @@ struct EventDetail: View {
             Section {
                 Text(event.title).font(.title3.bold())
                 LabeledContent("Type", value: event.eventType.humanized)
-                LabeledContent("Date", value: Fmt.day(event.startAt) ?? event.startAt)
+                DateRow(label: "Date", iso: event.startAt)
                 LabeledContent("State", value: event.syncState == "pending_write" ? "Waiting for the iPhone" : event.syncState.humanized)
                 if let merchant = event.recordMerchant { LabeledContent("From", value: merchant) }
             }

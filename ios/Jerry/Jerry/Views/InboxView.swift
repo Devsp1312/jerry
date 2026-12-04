@@ -41,8 +41,16 @@ private struct QuestionRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(question.prompt).font(.headline)
-            Text([question.recordMerchant, FactFormatting.day(question.recordOccurredDate)].compactMap { $0 }.joined(separator: " · "))
-                .font(.caption).foregroundStyle(.secondary)
+            HStack(spacing: 4) {
+                if let merchant = question.recordMerchant {
+                    Text(merchant).foregroundStyle(.secondary)
+                }
+                if let day = FactFormatting.day(question.recordOccurredDate) {
+                    if question.recordMerchant != nil { Text("·").foregroundStyle(.secondary) }
+                    DateLink(iso: question.recordOccurredDate, text: day)
+                }
+            }
+            .font(.caption)
             TextField(question.suggestedValue.map { "Suggestion: \($0)" } ?? "Your answer", text: $value)
                 .textFieldStyle(.roundedBorder)
                 .submitLabel(.send)

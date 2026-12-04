@@ -6,17 +6,23 @@ to text in memory, hands the text to the same pipeline as typed submissions, and
 raw message. Raw emails and attachments are never written to disk or the database.
 
 Not implemented yet: PDF/attachment text extraction and Keychain-backed credentials.
+
+The worker records its state (counts only, never message content) under the `email_worker_status`
+meta key; `GET /v1/email/status` and the Mac app show it. Without credentials it idles and
+reports `not_configured` instead of crashing.
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import imaplib
+import json
 import logging
 import secrets
 import sqlite3
 import time
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date, datetime, timedelta, timezone
 from email import message_from_bytes, policy
 from email.message import EmailMessage
@@ -236,23 +242,140 @@ class EmailIngestWorker:
         mark_seen(conn, digest)
 
 
-def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    settings = Settings.from_env()
+STATUS_KEY = "email_worker_status"
+UNCONFIGURED_HEARTBEAT_S = 60
+
+
+def is_configured(settings: Settings) -> bool:
+    return bool(settings.imap_host and settings.imap_user and settings.imap_password)
+
+
+def error_kind(exc: BaseException) -> str:
+    """A short label for a failure. Never the server's message, which could echo an account name."""
+    if isinstance(exc, ConfigError):
+        return "folder_missing" if "folder" in str(exc) else "not_configured"
+    if isinstance(exc, imaplib.IMAP4.error):
+        return "login_failed" if "auth" in str(exc).lower() or "login" in str(exc).lower() else "imap_error"
+    if isinstance(exc, (TimeoutError, ConnectionError, OSError)):
+        return "network"
+    return "internal_error"
+
+
+def read_status(conn: sqlite3.Connection) -> dict | None:
+    row = conn.execute("SELECT value FROM meta WHERE key = ?", (STATUS_KEY,)).fetchone()
+    if not row:
+        return None
+    try:
+        data = json.loads(row["value"])
+    except (TypeError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def write_status(
+    conn: sqlite3.Connection,
+    settings: Settings,
+    state: str,
+    stats: WorkerStats | None = None,
+    error: str | None = None,
+) -> None:
+    """Record what the worker is doing: counts and a state word, never message content."""
+    previous = read_status(conn) or {}
+    totals = {k: int(previous.get("totals", {}).get(k, 0)) for k in asdict(WorkerStats())}
+    now = utcnow_iso()
+    status = {
+        "state": state,
+        "configured": is_configured(settings),
+        "mailbox": settings.imap_user if is_configured(settings) else None,
+        "host": settings.imap_host if is_configured(settings) else None,
+        "folder": settings.imap_folder,
+        "poll_interval_s": settings.imap_poll_interval_s,
+        "updated_at": now,
+        "last_poll_at": now if stats is not None or error else previous.get("last_poll_at"),
+        "last_ok_at": now if state == "ok" else previous.get("last_ok_at"),
+        "last_error": error if state == "error" else None,
+        "last_error_at": now if state == "error" else previous.get("last_error_at"),
+        "last_stats": asdict(stats) if stats is not None else previous.get("last_stats"),
+        "totals": totals,
+    }
+    if stats is not None:
+        for key, value in asdict(stats).items():
+            status["totals"][key] += value
+    with conn:
+        conn.execute(
+            "INSERT INTO meta (key, value) VALUES (?, ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            (STATUS_KEY, json.dumps(status)),
+        )
+
+
+def check_connection(settings: Settings, mailbox_factory: Callable[[], Mailbox] | None = None) -> int:
+    """`--check`: log in, open the folder, count recent messages. Prints no secrets."""
+    if not is_configured(settings):
+        print("Email is not configured: JERRY_IMAP_HOST, JERRY_IMAP_USER and JERRY_IMAP_PASSWORD are needed.")
+        return 2
+    try:
+        mailbox = (mailbox_factory or (lambda: ImapMailbox(settings)))()
+    except Exception as exc:  # noqa: BLE001 - report the kind only
+        kind = error_kind(exc)
+        hints = {
+            "login_failed": "The server rejected the login. Use an app password, not the account password.",
+            "folder_missing": f"Logged in, but the folder {settings.imap_folder!r} does not exist.",
+            "network": f"Could not reach {settings.imap_host}:{settings.imap_port}.",
+        }
+        print(f"FAILED ({kind}). {hints.get(kind, 'See the Jerry log for more.')}")
+        return 1
+    try:
+        since = datetime.now(timezone.utc).date() - timedelta(days=settings.imap_lookback_days)
+        count = len(mailbox.list_uids(since))
+    finally:
+        mailbox.close()
+    print(
+        f"OK: signed in to {settings.imap_host} as {settings.imap_user}, folder "
+        f"{settings.imap_folder!r} opened read-only, {count} message(s) in the last "
+        f"{settings.imap_lookback_days} days."
+    )
+    return 0
+
+
+def run_loop(settings: Settings, once: bool = False) -> None:
     init_db(settings.db_path)
     worker = EmailIngestWorker(
         settings, Pipeline(settings, OllamaClient(settings)), lambda: ImapMailbox(settings)
     )
     while True:
         conn = connect(settings.db_path)
+        delay = settings.imap_poll_interval_s
         try:
-            stats = worker.run_once(conn)
-            log.info("poll done: %s", stats)
-        except (imaplib.IMAP4.error, OSError) as exc:
-            log.warning("IMAP poll failed: %s", exc.__class__.__name__)
+            if not is_configured(settings):
+                write_status(conn, settings, "not_configured")
+                log.info("email worker idle: mailbox credentials are not set")
+                delay = UNCONFIGURED_HEARTBEAT_S
+            else:
+                stats = worker.run_once(conn)
+                write_status(conn, settings, "ok", stats)
+                log.info("poll done: %s", stats)
+        except (imaplib.IMAP4.error, OSError, ConfigError) as exc:
+            kind = error_kind(exc)
+            log.warning("IMAP poll failed: %s", kind)
+            write_status(conn, settings, "error", error=kind)
         finally:
             conn.close()
-        time.sleep(settings.imap_poll_interval_s)
+        if once:
+            return
+        time.sleep(delay)
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Jerry IMAP ingestion worker")
+    parser.add_argument("--check", action="store_true", help="test the mailbox login and exit")
+    parser.add_argument("--once", action="store_true", help="poll once and exit")
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    settings = Settings.from_env()
+    if args.check:
+        raise SystemExit(check_connection(settings))
+    run_loop(settings, once=args.once)
 
 
 if __name__ == "__main__":

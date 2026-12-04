@@ -211,22 +211,46 @@ What goes out, and what comes back:
 
 ## Email ingestion
 
-Forward order emails to a dedicated mailbox with a `Receipts` folder, then run:
+`jerry/email_worker.py` polls one mailbox folder over IMAP (SSL, read-only) and sends each new
+message through the same pipeline as typed text. It runs as its own launchd job,
+`com.devpatel.jerry.email`, next to the API job.
 
-```bash
-export JERRY_IMAP_HOST=imap.example.com JERRY_IMAP_USER=jerry@example.com
-export JERRY_IMAP_PASSWORD='app-specific-password'
-python -m jerry.email_worker     # or: jerry-email-worker
-```
+Setup on the Mac (no sudo; the API keeps running):
+
+1. Make a dedicated mailbox and forward order emails to it (Gmail, iCloud and Outlook all work).
+   Turn on two-step verification and create an **app password** (Gmail: Google Account >
+   Security > App passwords). The normal account password will not work.
+2. Optional: create a folder or label such as `Receipts` and filter forwarded mail into it.
+   Otherwise use `INBOX`.
+3. In `~/Code/jerry` run `deploy/macos/setup-email.sh`. It asks for the IMAP host, the mailbox
+   address, the folder and the app password (typing is hidden), writes them to `jerry.env`
+   (mode 600), tests the login, and only then installs and starts the worker. A failed test
+   restores the old file and installs nothing.
+4. Check it: open the Email page in the Jerry Mac app, or `GET /v1/email/status`.
+
+Other commands: `setup-email.sh --check` (test the saved login), `--install-only` (start the
+idle worker without credentials, status shows `not_configured`), `--remove` (stop it and delete
+the mailbox settings). Logs: `~/Library/Logs/Jerry/email-worker.log`.
 
 The worker opens the folder read-only, fetches headers first, and skips any message whose
 `Message-ID` hash is already in `ingested_dedup` (stored as a salted SHA-256, never the ID).
-New messages are converted to text in memory and sent through the same pipeline; the raw
-message is discarded. If the local model is down, the poll stops and retries next interval.
+New messages are converted to text in memory and sent through the pipeline; the raw message is
+discarded. Each message appears in `GET /v1/activity` with source `email`. If the local model is
+down, the poll stops and retries next interval. The worker records only counts and a state word
+(`not_configured`, `ok`, `error`) in the database, never message content or the account password.
 
-Skeleton limits: PDF and other attachments are ignored, the password comes from the
-environment rather than Keychain, and a crash between storing a record and writing its
-dedup row could ingest that one email twice.
+Limits: PDF and other attachments are ignored, the password lives in `jerry.env` rather than
+Keychain, and a crash between storing a record and writing its dedup row could ingest that one
+email twice.
+
+## Currency
+
+Jerry handles USD and INR only. Order of precedence: markers in the submitted text (`$`, `US$`,
+`USD` mean USD; `₹`, `Rs`, `Rs.`, `INR`, "rupees" mean INR), then the model's currency if it is
+USD or INR, then `JERRY_DEFAULT_CURRENCY` (USD unless set to INR). Anything else (euros,
+pounds, CAD, a mix of $ and ₹, or an amount with no currency at all) is stored with the default
+and creates an Inbox question "USD or INR?"; answers other than USD/INR are refused. The apps
+show `$1,234.50` and `₹1,23,456.00` (Indian digit grouping).
 
 ## Tests
 

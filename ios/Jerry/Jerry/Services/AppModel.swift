@@ -372,8 +372,7 @@ struct PendingReports {
 enum FactFormatting {
     static func money(_ amount: Double?, currency: String?) -> String? {
         guard let amount else { return nil }
-        let code = currency ?? "USD"
-        return amount.formatted(.currency(code: code))
+        return Money.format(amount, currency: currency)
     }
 
     static func day(_ iso: String?) -> String? {
