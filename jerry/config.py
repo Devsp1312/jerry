@@ -102,6 +102,9 @@ class Settings:
     default_currency: str = "USD"
     confidence_threshold: float = 0.6
     max_input_chars: int = 50_000
+    max_extract_chars: int = 6_000
+    max_extract_lines: int = 45
+    extract_budget_s: float = 130.0
 
     ollama_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen3.5:9b"
@@ -183,6 +186,9 @@ class Settings:
             default_currency=(s("DEFAULT_CURRENCY", defaults.default_currency) or "USD").upper(),
             confidence_threshold=threshold,
             max_input_chars=i("MAX_INPUT_CHARS", defaults.max_input_chars),
+            max_extract_chars=i("MAX_EXTRACT_CHARS", defaults.max_extract_chars),
+            max_extract_lines=i("MAX_EXTRACT_LINES", defaults.max_extract_lines),
+            extract_budget_s=_float(e, "JERRY_EXTRACT_BUDGET_S", defaults.extract_budget_s),
             ollama_url=ollama_url.rstrip("/"),
             ollama_model=s("OLLAMA_MODEL", defaults.ollama_model) or defaults.ollama_model,
             ollama_num_ctx=i("OLLAMA_NUM_CTX", defaults.ollama_num_ctx),

@@ -13,7 +13,7 @@ from . import repository as repo
 from .config import ConfigError, Settings
 from .db import connect, init_db
 from .enrichment import WarrantyLookup
-from .extraction import ExtractionError
+from .extraction import ExtractionError, InputTooLarge
 from .inbox import (
     InboxConflict,
     InboxNotFound,
@@ -100,6 +100,8 @@ def create_app(
             result = pipeline.ingest_text(conn, body.text, body.submitted_at, body.source_type)
         except LLMError as exc:
             raise HTTPException(status_code=503, detail=f"local model unavailable: {exc}") from exc
+        except InputTooLarge as exc:
+            raise HTTPException(status_code=413, detail=str(exc)) from exc
         except ExtractionError as exc:
             raise HTTPException(
                 status_code=422,
