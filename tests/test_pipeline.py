@@ -39,7 +39,7 @@ def test_oil_change_yesterday_resolves_relative_date_and_stores_record(settings,
 
 def test_model_computed_date_is_overridden_by_deterministic_resolution(settings, conn, llm):
     llm.json_responses.append(oil_change_json(occurred_date="2020-01-01"))
-    result = make_pipeline(settings, llm).ingest_text(conn, "oil change yesterday", SUBMITTED_AT)
+    result = make_pipeline(settings, llm).ingest_text(conn, "oil change yesterday $89", SUBMITTED_AT)
     assert repo.get_record(conn, result.record_id)["occurred_date"] == "2026-11-30"
 
 
@@ -78,7 +78,7 @@ def test_model_output_containing_a_card_number_is_masked_before_storage(settings
     llm.json_responses.append(
         oil_change_json(items=[{"name": "Oil change", "notes": "paid 4111111111111111"}])
     )
-    result = make_pipeline(settings, llm).ingest_text(conn, "oil change yesterday", SUBMITTED_AT)
+    result = make_pipeline(settings, llm).ingest_text(conn, "oil change yesterday $89", SUBMITTED_AT)
     notes = repo.get_items(conn, result.record_id)[0]["notes"]
     assert "4111111111111111" not in notes
     assert "[CARD ending 1111]" in notes
@@ -86,7 +86,7 @@ def test_model_output_containing_a_card_number_is_masked_before_storage(settings
 
 def test_model_output_containing_excluded_data_is_not_stored(settings, conn, llm):
     llm.json_responses.append(oil_change_json(extra={"note": "SSN 123-45-6789"}))
-    result = make_pipeline(settings, llm).ingest_text(conn, "oil change yesterday", SUBMITTED_AT)
+    result = make_pipeline(settings, llm).ingest_text(conn, "oil change yesterday $89", SUBMITTED_AT)
     assert result.status == "skipped_excluded"
     assert conn.execute("SELECT COUNT(*) FROM records").fetchone()[0] == 0
 
@@ -113,7 +113,7 @@ def test_unresolved_relative_date_is_quoted_in_the_question(settings, conn, llm)
 
 def test_low_confidence_creates_confirmation_questions_with_suggestions(settings, conn, llm):
     llm.json_responses.append(oil_change_json(confidence=0.3))
-    result = make_pipeline(settings, llm).ingest_text(conn, "oil change yesterday", SUBMITTED_AT)
+    result = make_pipeline(settings, llm).ingest_text(conn, "oil change yesterday $89", SUBMITTED_AT)
     questions = {q["field_path"]: q for q in repo.get_questions(conn, result.record_id)}
     assert set(questions) == {"merchant", "occurred_date", "total"}
     assert questions["total"]["suggested_value"] == "89.0"
@@ -124,7 +124,7 @@ def test_future_purchase_date_is_rejected_and_asked_about(settings, conn, llm):
     llm.json_responses.append(
         oil_change_json(occurred_date="2027-05-01", occurred_date_text=None)
     )
-    result = make_pipeline(settings, llm).ingest_text(conn, "oil change", SUBMITTED_AT)
+    result = make_pipeline(settings, llm).ingest_text(conn, "oil change $89", SUBMITTED_AT)
     assert repo.get_record(conn, result.record_id)["occurred_date"] is None
     assert "implausible_date" in result.warnings
     assert [q["field_path"] for q in repo.get_questions(conn, result.record_id)] == ["occurred_date"]

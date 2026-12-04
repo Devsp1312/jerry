@@ -10,6 +10,8 @@ from typing import Mapping
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
+from .currency import supported_default
+
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 
 
@@ -183,7 +185,7 @@ class Settings:
             api_token=s("API_TOKEN", None),
             disable_auth=_bool(e.get("JERRY_DISABLE_AUTH"), False),
             timezone=timezone,
-            default_currency=(s("DEFAULT_CURRENCY", defaults.default_currency) or "USD").upper(),
+            default_currency=supported_default(s("DEFAULT_CURRENCY", defaults.default_currency)),
             confidence_threshold=threshold,
             max_input_chars=i("MAX_INPUT_CHARS", defaults.max_input_chars),
             max_extract_chars=i("MAX_EXTRACT_CHARS", defaults.max_extract_chars),
