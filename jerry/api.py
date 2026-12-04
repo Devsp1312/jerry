@@ -126,6 +126,22 @@ def create_app(
             answer=answer,
         )
 
+    @app.get("/v1/activity", dependencies=auth)
+    def activity(
+        conn: Conn,
+        limit: Annotated[int, Query(ge=1, le=500)] = 100,
+        offset: Annotated[int, Query(ge=0)] = 0,
+    ) -> dict[str, Any]:
+        """Every submission, newest first, with the facts Jerry stored for it. Read-only.
+
+        Holds no submitted text: stored submissions carry extracted facts only, and `preview`
+        appears only for greetings and questions.
+        """
+        rows, total, latest_id = repo.list_submissions(conn, limit, offset)
+        for row in rows:
+            row["record"] = repo.get_bundle(conn, row["record_id"]) if row["record_id"] else None
+        return {"total": total, "latest_id": latest_id, "offset": offset, "items": rows}
+
     @app.get("/v1/records/{record_id}", dependencies=auth)
     def get_record(record_id: int, conn: Conn) -> dict[str, Any]:
         bundle = repo.get_bundle(conn, record_id)

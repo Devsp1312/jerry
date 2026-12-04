@@ -19,9 +19,10 @@ def test_migrations_create_schema_and_are_idempotent(tmp_path):
         "inbox_questions",
         "ingested_dedup",
         "record_fts",
+        "submissions",
         "schema_migrations",
     } <= tables
-    assert conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0] == 1
+    assert conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0] == 2
     assert migrate(conn) == []
 
 

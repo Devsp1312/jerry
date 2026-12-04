@@ -384,6 +384,51 @@ def pending_open_questions(conn: sqlite3.Connection, status: str = "open") -> li
     return [dict(r) for r in rows]
 
 
+def insert_submission(
+    conn: sqlite3.Connection,
+    *,
+    submitted_at: datetime,
+    source_type: str,
+    status: str,
+    record_id: int | None = None,
+    note: str | None = None,
+    preview: str | None = None,
+    input_chars: int | None = None,
+    error_kind: str | None = None,
+) -> int:
+    with conn:
+        cursor = conn.execute(
+            """
+            INSERT INTO submissions (submitted_at, source_type, status, record_id, note, preview,
+                                     input_chars, error_kind, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                submitted_at.astimezone(timezone.utc).isoformat(timespec="microseconds"),
+                source_type,
+                status,
+                record_id,
+                note,
+                preview,
+                input_chars,
+                error_kind,
+                utcnow_iso(),
+            ),
+        )
+    return int(cursor.lastrowid)
+
+
+def list_submissions(
+    conn: sqlite3.Connection, limit: int, offset: int
+) -> tuple[list[dict[str, Any]], int, int]:
+    """Newest first. Returns (rows, total, latest_id)."""
+    total, latest = conn.execute("SELECT COUNT(*), COALESCE(MAX(id), 0) FROM submissions").fetchone()
+    rows = conn.execute(
+        "SELECT * FROM submissions ORDER BY id DESC LIMIT ? OFFSET ?", (limit, offset)
+    ).fetchall()
+    return [dict(r) for r in rows], total, latest
+
+
 _FTS_TOKEN = re.compile(r"[\w]+", re.UNICODE)
 
 

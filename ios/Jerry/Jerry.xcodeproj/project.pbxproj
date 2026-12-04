@@ -18,6 +18,7 @@
 		7924364FDC73641552691908 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C235577CDD98C949305F18B /* SettingsView.swift */; };
 		7A1BDDEE0DEDA6B9C97A2A0A /* ServerSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4848A142C77F14DC8E763F2C /* ServerSettings.swift */; };
 		9BC11DA88A59E1577A8A77B1 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D667CFF29C39101A8424E06C /* APIClient.swift */; };
+		BF21AB1B5D75FA8C8E2B6419 /* ActivityModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0757A91E4A418046830B89E /* ActivityModels.swift */; };
 		C1454DB8EA37C44933091215 /* APIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50AB7AC4437E726E73A08D22 /* APIClientTests.swift */; };
 		C95E24B09748C7A6BA9C3A9D /* FactCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = B564D441CAF81924581C62A9 /* FactCache.swift */; };
 		CCB61862C4EABA3D21DCACC9 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F094255358902F666D73115A /* RootView.swift */; };
@@ -55,6 +56,7 @@
 		B564D441CAF81924581C62A9 /* FactCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FactCache.swift; sourceTree = "<group>"; };
 		B72C1B4BCEAA45E9F1F001B1 /* FactCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FactCacheTests.swift; sourceTree = "<group>"; };
 		C746543FD79C712B38AF705E /* StubTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StubTransport.swift; sourceTree = "<group>"; };
+		D0757A91E4A418046830B89E /* ActivityModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityModels.swift; sourceTree = "<group>"; };
 		D667CFF29C39101A8424E06C /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		D9493FA9B5EB5B8AE2D93406 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		DF3CF0E395343FEAAB849BB9 /* APIModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIModels.swift; sourceTree = "<group>"; };
@@ -121,6 +123,7 @@
 		A302E2C8EC672007725A6400 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				D0757A91E4A418046830B89E /* ActivityModels.swift */,
 				DF3CF0E395343FEAAB849BB9 /* APIModels.swift */,
 			);
 			path = Models;
@@ -235,6 +238,7 @@
 			files = (
 				9BC11DA88A59E1577A8A77B1 /* APIClient.swift in Sources */,
 				0510BD185679D4D9EC3DD439 /* APIModels.swift in Sources */,
+				BF21AB1B5D75FA8C8E2B6419 /* ActivityModels.swift in Sources */,
 				F188E5D42A7551B3019DD9FE /* AppModel.swift in Sources */,
 				62F125701E0C392E845E4B5B /* CalendarService.swift in Sources */,
 				DE0F493954898570B5E3949E /* ChatView.swift in Sources */,

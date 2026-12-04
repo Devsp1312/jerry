@@ -136,6 +136,7 @@ Every route except `/healthz` needs `Authorization: Bearer $JERRY_API_TOKEN`.
 | `POST /v1/inbox/{id}/dismiss` | Close a question without answering |
 | `GET /v1/search?q=&category=&date_from=&date_to=&limit=` | FTS5 search; a blank `q` lists recent records |
 | `POST /v1/ask` | `{"question": "..."}`; answers from matching stored facts using the local model |
+| `GET /v1/activity?limit=&offset=` | Read-only log of every submission, newest first: status (`stored`, `nothing_to_record`, `question`, `skipped_excluded`, `error`), source, and the stored record's facts. Holds no submitted text; `preview` is set only for greetings and questions |
 
 ```bash
 curl -s -H "Authorization: Bearer $JERRY_API_TOKEN" -H 'Content-Type: application/json' \
@@ -149,6 +150,22 @@ Relative dates ("yesterday", "last Friday", "3 days ago") are resolved in Python
 `submitted_at` in Dev's timezone; the model only copies the phrase. Delivery ETAs, return
 deadlines and warranty expiries produce `events` rows in `pending_write` state for the iPhone
 to confirm and write with EventKit.
+
+## Mac app (live view of submissions)
+
+`mac/JerryMac` is a native SwiftUI window plus menu bar item that polls the local service and
+shows each submission newest first with status, extracted facts, inbox questions and calendar
+events, plus search. It reads the bearer token from `jerry.env` (Keychain fallback) and shares
+its API models and client with the iPhone app. Build and install:
+
+```bash
+cd mac/JerryMac && xcodegen generate
+xcodebuild -project JerryMac.xcodeproj -scheme JerryMac -configuration Release \
+  -derivedDataPath build build
+cp -R build/Build/Products/Release/Jerry.app ~/Applications/
+```
+
+`Jerry --self-check` prints what the app would show (never the token) and exits.
 
 ## Warranty lookup (SearXNG)
 
