@@ -151,3 +151,56 @@ def test_parse_money_accepts_indian_grouping(raw, expected):
     from jerry.extraction import parse_money
 
     assert parse_money(raw) == expected
+
+
+def kettle_json(**overrides):
+    """What the local model actually returned live for 'bought a test kettle for ₹1,23,456':
+    the price only on the item, no total, and the default currency."""
+    data = {
+        "merchant": "TESTMART", "occurred_date": "2026-12-01", "currency": "USD",
+        "order_number": "TEST-0002",
+        "items": [{"name": "test kettle", "quantity": 1, "unit_price": 123456, "warranty_months": 12}],
+        "confidence": 0.9,
+    }
+    data.update(overrides)
+    return data
+
+
+def test_total_is_derived_from_the_item_price_when_the_model_omits_it(settings, conn, llm):
+    llm.json_responses.append(kettle_json())
+    text = "TEST DATA: TESTMART order TEST-0002 bought a test kettle for ₹1,23,456 on 2026-12-01"
+    result = make_pipeline(settings, llm).ingest_text(conn, text, SUBMITTED_AT)
+    record = repo.get_record(conn, result.record_id)
+    assert (record["currency"], record["total"]) == ("INR", 123456.0)
+    assert "total_derived" in record["extra"] and "from_item_prices" in str(record["extra"])
+    assert format_money(record["total"], "INR") == "₹1,23,456.00"
+
+
+def test_usd_total_is_derived_the_same_way(settings, conn, llm):
+    llm.json_responses.append(kettle_json(items=[{"name": "kettle", "quantity": 2, "unit_price": "$1,234.50"}]))
+    result = make_pipeline(settings, llm).ingest_text(conn, "TEST DATA: 2 kettles at $1,234.50 each", SUBMITTED_AT)
+    record = repo.get_record(conn, result.record_id)
+    assert (record["currency"], record["total"]) == ("USD", 2469.0)
+
+
+def test_a_stated_total_is_never_overridden(settings, conn, llm):
+    llm.json_responses.append(kettle_json(total="$30.70", items=[{"name": "kettle", "unit_price": 25}]))
+    result = make_pipeline(settings, llm).ingest_text(conn, "TEST DATA: kettle $25 total $30.70", SUBMITTED_AT)
+    record = repo.get_record(conn, result.record_id)
+    assert record["total"] == 30.7 and "total_derived" not in record["extra"]
+
+
+def test_subtotal_plus_tax_becomes_the_total(settings, conn, llm):
+    llm.json_responses.append(kettle_json(items=[{"name": "kettle"}], subtotal=100, tax=8.25))
+    result = make_pipeline(settings, llm).ingest_text(conn, "TEST DATA: kettle $100 plus $8.25 tax", SUBMITTED_AT)
+    assert repo.get_record(conn, result.record_id)["total"] == 108.25
+
+
+def test_no_prices_means_no_invented_total(settings, conn, llm):
+    llm.json_responses.append(kettle_json(items=[{"name": "kettle"}]))
+    result = make_pipeline(settings, llm).ingest_text(conn, "TEST DATA: bought a kettle at TESTMART", SUBMITTED_AT)
+    assert repo.get_record(conn, result.record_id)["total"] is None
+
+
+def test_prompt_tells_the_model_to_fill_total():
+    assert "put it in total" in SYSTEM_PROMPT
