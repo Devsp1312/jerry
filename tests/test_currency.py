@@ -141,3 +141,13 @@ def test_currency_answer_must_be_usd_or_inr(settings, conn, llm, answer):
     question = questions(conn, result)["currency"]
     with pytest.raises(InboxValidation):
         answer_question(conn, question["id"], answer, settings.tz)
+
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [("₹1,23,456", 123456.0), ("1,23,456.50", 123456.5), ("Rs. 12,34,567", 1234567.0), ("$1,234.50", 1234.5), ("₹999", 999.0)],
+)
+def test_parse_money_accepts_indian_grouping(raw, expected):
+    from jerry.extraction import parse_money
+
+    assert parse_money(raw) == expected

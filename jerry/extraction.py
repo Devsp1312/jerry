@@ -46,7 +46,7 @@ def parse_money(value: Any) -> float | None:
         return None
     if isinstance(value, (int, float)):
         return round(float(value), 2)
-    cleaned = re.sub(r"[^\d.,-]", "", str(value))
+    cleaned = re.sub(r"[^\d.,-]", "", str(value)).lstrip(".,")
     if not cleaned or not re.search(r"\d", cleaned):
         return None
     if "," in cleaned and "." in cleaned:
