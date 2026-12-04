@@ -55,7 +55,7 @@ struct RecordSections: View {
         Section("What Jerry stored") {
             row("Merchant", r.merchant)
             row("Category", r.category?.humanized)
-            row("Date", Fmt.day(r.occurredDate))
+            DateRow(label: "Date", iso: r.occurredDate)
             if let total = r.total { LabeledContent("Total", value: Fmt.money(total, currency: r.currency)) }
             if let subtotal = r.subtotal { LabeledContent("Subtotal", value: Fmt.money(subtotal, currency: r.currency)) }
             if let tax = r.tax { LabeledContent("Tax", value: Fmt.money(tax, currency: r.currency)) }
@@ -63,9 +63,9 @@ struct RecordSections: View {
             if let last4 = r.paymentLast4 {
                 LabeledContent("Card", value: [r.paymentNetwork?.humanized, "•••• \(last4)"].compactMap { $0 }.joined(separator: " "))
             }
-            row("Return by", Fmt.day(r.returnDeadline))
+            DateRow(label: "Return by", iso: r.returnDeadline)
             row("Delivery", r.deliveryStatus?.humanized)
-            row("Expected", Fmt.day(r.deliveryEta))
+            DateRow(label: "Expected", iso: r.deliveryEta)
             row("Tracking", r.trackingNumber)
             if let confidence = r.confidence {
                 LabeledContent("Confidence", value: confidence.formatted(.percent.precision(.fractionLength(0))))
@@ -95,10 +95,13 @@ struct RecordSections: View {
         if !bundle.warranties.isEmpty {
             Section("Warranties") {
                 ForEach(bundle.warranties, id: \.id) { warranty in
-                    LabeledContent(warranty.itemName ?? "Warranty") {
-                        let months = warranty.durationMonths.map { "\($0) months" }
-                        Text([months, warranty.endDate.flatMap(Fmt.day).map { "until \($0)" }]
-                            .compactMap { $0 }.joined(separator: ", "))
+                    if let end = warranty.endDate, Fmt.day(end) != nil {
+                        DateRow(label: warranty.itemName ?? "Warranty", iso: end,
+                                suffix: warranty.durationMonths.map { "\($0) months" })
+                    } else {
+                        LabeledContent(warranty.itemName ?? "Warranty") {
+                            Text(warranty.durationMonths.map { "\($0) months" } ?? "")
+                        }
                     }
                 }
             }
@@ -106,9 +109,7 @@ struct RecordSections: View {
         if !bundle.events.isEmpty {
             Section("Calendar") {
                 ForEach(bundle.events) { event in
-                    LabeledContent(event.title) {
-                        Text("\(Fmt.day(event.startAt) ?? event.startAt) · \(event.syncState.humanized)")
-                    }
+                    DateRow(label: event.title, iso: event.startAt, suffix: event.syncState.humanized)
                 }
             }
         }

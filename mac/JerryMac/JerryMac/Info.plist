@@ -27,5 +27,7 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Jerry asks Calendar to show the day you click.</string>
 </dict>
 </plist>

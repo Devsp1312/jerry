@@ -1,7 +1,7 @@
 import Foundation
 
 enum SidebarItem: Hashable, CaseIterable, Identifiable {
-    case all, saved, nothing, questions, errors, inbox, calendar
+    case all, saved, nothing, questions, errors, inbox, calendar, email
 
     var id: Self { self }
 
@@ -14,6 +14,7 @@ enum SidebarItem: Hashable, CaseIterable, Identifiable {
         case .errors: return "Errors"
         case .inbox: return "Inbox"
         case .calendar: return "Calendar"
+        case .email: return "Email"
         }
     }
 
@@ -26,10 +27,11 @@ enum SidebarItem: Hashable, CaseIterable, Identifiable {
         case .errors: return "exclamationmark.triangle"
         case .inbox: return "bubble.left.and.text.bubble.right"
         case .calendar: return "calendar"
+        case .email: return "envelope"
         }
     }
 
-    var isActivity: Bool { self != .inbox && self != .calendar }
+    var isActivity: Bool { self != .inbox && self != .calendar && self != .email }
 
     func includes(_ submission: Submission) -> Bool {
         switch self {
@@ -38,7 +40,7 @@ enum SidebarItem: Hashable, CaseIterable, Identifiable {
         case .nothing: return submission.kind == .nothingToRecord || submission.kind == .skipped
         case .questions: return submission.kind == .question
         case .errors: return submission.kind == .error
-        case .inbox, .calendar: return false
+        case .inbox, .calendar, .email: return false
         }
     }
 }

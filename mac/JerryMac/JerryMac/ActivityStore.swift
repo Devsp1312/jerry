@@ -15,6 +15,8 @@ final class ActivityStore {
     private(set) var submissions: [Submission] = []
     private(set) var openQuestions: [InboxQuestion] = []
     private(set) var events: [CalendarProposal] = []
+    /// Nil until the first answer, and for services that predate `/v1/email/status`.
+    private(set) var emailStatus: EmailStatus?
     private(set) var connection: Connection = .connecting
     private(set) var lastUpdated: Date?
     private(set) var tokenSource: MacConfig.TokenSource?
@@ -85,6 +87,7 @@ final class ActivityStore {
         do {
             let loaded = try await fetch(client)
             apply(loaded)
+            emailStatus = try? await client.emailStatus()
             connection = .connected
             lastUpdated = Date()
         } catch let error as APIError {

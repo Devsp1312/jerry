@@ -22,3 +22,30 @@ struct ActivityResponse: Codable, Sendable {
     var offset: Int
     var items: [Submission]
 }
+
+/// `GET /v1/email/status`: what the email worker last reported. Counts and state words only.
+struct EmailStatus: Codable, Equatable, Sendable {
+    struct Stats: Codable, Equatable, Sendable {
+        var seen: Int?
+        var ingested: Int?
+        var duplicates: Int?
+        var excluded: Int?
+        var empty: Int?
+        var failed: Int?
+    }
+
+    var state: String
+    var configured: Bool
+    var mailbox: String?
+    var host: String?
+    var folder: String?
+    var pollIntervalS: Int?
+    var updatedAt: String?
+    var lastPollAt: String?
+    var lastOkAt: String?
+    var lastError: String?
+    var lastErrorAt: String?
+    var lastStats: Stats?
+    var totals: Stats?
+    var stale: Bool?
+}

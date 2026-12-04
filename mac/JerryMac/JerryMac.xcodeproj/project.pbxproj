@@ -24,6 +24,9 @@
 		E640C143F86B198D6EA1797B /* ActivityStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FEF83D46D07BD0AD75F67DF /* ActivityStore.swift */; };
 		EECCEF2107374E76F5D2FEAE /* InboxAndCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49BEC0B3475BCD6F80060A19 /* InboxAndCalendar.swift */; };
 		EFD0D7DA1710872F799A5AB2 /* SidebarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 685D8ED2F63FA460C73B1860 /* SidebarItem.swift */; };
+		F6548B30EA83126874EBB45A /* CalendarOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A98E59CCEB51FC1358CC357 /* CalendarOpener.swift */; };
+		F6C9503F11926C526AE98BD9 /* MoneyAndDates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 098AB086D262822440D323E6 /* MoneyAndDates.swift */; };
+		FEA1011CA5C93097D7820E17 /* EmailStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1B64A26235639F584D6714E /* EmailStatusView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -38,6 +41,7 @@
 
 /* Begin PBXFileReference section */
 		03B92386CC9470DF3A1870AF /* MenuBarAndSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarAndSettings.swift; sourceTree = "<group>"; };
+		098AB086D262822440D323E6 /* MoneyAndDates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MoneyAndDates.swift; path = ../../ios/Jerry/Jerry/Models/MoneyAndDates.swift; sourceTree = "<group>"; };
 		0E5359425A15BC9032BBE05E /* ActivityModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ActivityModels.swift; path = ../../ios/Jerry/Jerry/Models/ActivityModels.swift; sourceTree = "<group>"; };
 		128122A56E9C72A738D7091E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		268505E0E0F921EDB7781574 /* JerryMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JerryMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -49,6 +53,7 @@
 		4FEF83D46D07BD0AD75F67DF /* ActivityStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityStore.swift; sourceTree = "<group>"; };
 		55EF6D789F05E1F162C236A5 /* Formatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatting.swift; sourceTree = "<group>"; };
 		5735E178EC971841E79FB3CC /* JerryMacTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = JerryMacTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A98E59CCEB51FC1358CC357 /* CalendarOpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarOpener.swift; sourceTree = "<group>"; };
 		685D8ED2F63FA460C73B1860 /* SidebarItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarItem.swift; sourceTree = "<group>"; };
 		7427EA136AA1676317B7306B /* SubmissionDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubmissionDetail.swift; sourceTree = "<group>"; };
 		8001A35840FA99E78912DE6D /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -56,6 +61,7 @@
 		AAFE2E0E580531C7AEDE7862 /* JerryMacTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JerryMacTests.swift; sourceTree = "<group>"; };
 		B4AEB46D3D310BC1DCE6E93A /* APIModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = APIModels.swift; path = ../../ios/Jerry/Jerry/Models/APIModels.swift; sourceTree = "<group>"; };
 		C63C1C67FB23F4A7A0702910 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = APIClient.swift; path = ../../ios/Jerry/Jerry/Services/APIClient.swift; sourceTree = "<group>"; };
+		E1B64A26235639F584D6714E /* EmailStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailStatusView.swift; sourceTree = "<group>"; };
 		EDA9ABF53D5AFF6CE47FA6BC /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Keychain.swift; path = ../../ios/Jerry/Jerry/Services/Keychain.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -73,6 +79,7 @@
 			children = (
 				48BEFCA9F708154DBF6A6EFC /* ActivityList.swift */,
 				8001A35840FA99E78912DE6D /* ContentView.swift */,
+				E1B64A26235639F584D6714E /* EmailStatusView.swift */,
 				49BEC0B3475BCD6F80060A19 /* InboxAndCalendar.swift */,
 				03B92386CC9470DF3A1870AF /* MenuBarAndSettings.swift */,
 				685D8ED2F63FA460C73B1860 /* SidebarItem.swift */,
@@ -88,6 +95,7 @@
 				C63C1C67FB23F4A7A0702910 /* APIClient.swift */,
 				B4AEB46D3D310BC1DCE6E93A /* APIModels.swift */,
 				EDA9ABF53D5AFF6CE47FA6BC /* Keychain.swift */,
+				098AB086D262822440D323E6 /* MoneyAndDates.swift */,
 			);
 			name = Shared;
 			sourceTree = "<group>";
@@ -97,6 +105,7 @@
 			children = (
 				4FEF83D46D07BD0AD75F67DF /* ActivityStore.swift */,
 				2694CA530C691AF66891103A /* Assets.xcassets */,
+				5A98E59CCEB51FC1358CC357 /* CalendarOpener.swift */,
 				93C5CA920F65DACAF5F70200 /* Config.swift */,
 				55EF6D789F05E1F162C236A5 /* Formatting.swift */,
 				128122A56E9C72A738D7091E /* Info.plist */,
@@ -228,13 +237,16 @@
 				5AD7FD114D7AEE72DF3294D3 /* ActivityList.swift in Sources */,
 				28B071D8ED87E43FCD631CF7 /* ActivityModels.swift in Sources */,
 				E640C143F86B198D6EA1797B /* ActivityStore.swift in Sources */,
+				F6548B30EA83126874EBB45A /* CalendarOpener.swift in Sources */,
 				65B5C9229665D1B817AD247D /* Config.swift in Sources */,
 				C48E6502632DB1EEA2B2FC6E /* ContentView.swift in Sources */,
+				FEA1011CA5C93097D7820E17 /* EmailStatusView.swift in Sources */,
 				6A26FD0C8C4A0EC42DDFF27A /* Formatting.swift in Sources */,
 				EECCEF2107374E76F5D2FEAE /* InboxAndCalendar.swift in Sources */,
 				6054F9575864B281F5DA971D /* JerryMacApp.swift in Sources */,
 				29C8FEBCB8E85921CB99DD38 /* Keychain.swift in Sources */,
 				A9C26077A4CDE7FD628EF9B8 /* MenuBarAndSettings.swift in Sources */,
+				F6C9503F11926C526AE98BD9 /* MoneyAndDates.swift in Sources */,
 				5065C52A7B5B937FFA7A5DAD /* SelfCheck.swift in Sources */,
 				EFD0D7DA1710872F799A5AB2 /* SidebarItem.swift in Sources */,
 				E4991E1CA735EE2AE6823292 /* SubmissionDetail.swift in Sources */,

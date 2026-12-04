@@ -49,6 +49,7 @@ struct ContentView: View {
         switch item {
         case .inbox: return store.openQuestions.count
         case .calendar: return store.events.filter { $0.syncState == "pending_write" }.count
+        case .email: return 0
         case .all: return store.unseenCount
         default: return 0
         }
@@ -62,6 +63,8 @@ struct ContentView: View {
             InboxList(search: search, selection: $questionID)
         case .calendar:
             CalendarList(search: search, selection: $eventID)
+        case .email:
+            EmailStatusView()
         case let filter:
             ActivityList(filter: filter, search: search, selection: $navigation.submissionID)
         }
@@ -76,6 +79,8 @@ struct ContentView: View {
             } else {
                 EmptyDetail(symbol: "bubble.left.and.text.bubble.right", text: "Select a question")
             }
+        case .email:
+            EmptyDetail(symbol: "envelope", text: "Email ingestion status is on the left")
         case .calendar:
             if let event = store.events.first(where: { $0.id == eventID }) {
                 EventDetail(event: event) { navigation.sidebar = .all; navigation.submissionID = $0 }

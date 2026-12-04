@@ -103,6 +103,10 @@ struct APIClient: Sendable {
         try await request("GET", "/v1/activity", query: [("limit", String(limit)), ("offset", String(offset))])
     }
 
+    func emailStatus() async throws -> EmailStatus {
+        try await request("GET", "/v1/email/status")
+    }
+
     func markEventSynced(id: Int, calendarEventId: String) async throws {
         struct Body: Encodable { let calendarEventId: String }
         let _: StatusResponse = try await request(

@@ -131,7 +131,7 @@ enum Fmt {
     }
 
     static func money(_ value: Double, currency: String?) -> String {
-        value.formatted(.currency(code: (currency?.isEmpty == false) ? currency! : "USD"))
+        Money.format(value, currency: currency)
     }
 }
 
